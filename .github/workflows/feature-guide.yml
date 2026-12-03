@@ -154,3 +154,14 @@ jobs:
         run: |
           git tag -f "feature-guide-v$VERSION"
           git push -f origin "refs/tags/feature-guide-v$VERSION"
+
+      # mike adds a commit to gh-pages on every deploy, and old images would stay in
+      # its history for good. Replace the branch with one commit holding the current
+      # site (every published version is kept; only their history is dropped).
+      - name: Squash gh-pages history
+        if: github.event_name != 'pull_request'
+        working-directory: .
+        run: |
+          git fetch origin gh-pages
+          commit=$(git commit-tree "origin/gh-pages^{tree}" -m "Publish the feature guide site")
+          git push -f origin "$commit:refs/heads/gh-pages"
