@@ -2,7 +2,7 @@
 name: "Elevation Contour"
 since: "1.0.0"
 style:
-  - "Elevation Contour"
+  # TOPO does not tag its contour layers, so they are picked by name.
   - { layers: ["elevationContour--*"] }
 dps:
   - { products: ["ONC", "TPC", "JOG", "TM"], feature: "Elevation Contour", attributes: "land / index", geometry: "curve" }

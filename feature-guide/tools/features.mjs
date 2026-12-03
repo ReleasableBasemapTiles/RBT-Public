@@ -69,6 +69,14 @@ export function resolveStyle(f, analysis, styleNames) {
       const sum = k => ranges(zs(chosen.filter(l => k(l.kind)).flatMap(l => l.zooms)));
       row.styles[sn] = { layers: chosen, drawn: sum(k => k === 'drawn'), icons: sum(k => k.startsWith('icon')), labels: sum(k => k.endsWith('label')) };
     }
+    // Picked by layer name alone: if every tagged layer it picks (in any style) is tagged as
+    // the same one feature, use that feature's FCODE, e.g. a feature tagged in one style
+    // only. Not for attribute picks, which take part of a layer shared by other features.
+    if (!e.feature && !where) {
+      const tags = styleNames.flatMap(sn => row.styles[sn].layers.map(l => l.features)).filter(fs => fs.length);
+      const names = new Set(tags.flat());
+      if (names.size === 1 && tags.every(fs => fs.length === 1)) row.codes = analysis.features[[...names][0]]?.codes ?? [];
+    }
     if (styleNames.every(sn => !row.styles[sn].layers.length)) errors.push(`style: ${e.feature ? `"${e.feature}" ` : ''}${JSON.stringify(e.layers ?? [])} matches no layers`);
     out.entries.push(row);
   }
