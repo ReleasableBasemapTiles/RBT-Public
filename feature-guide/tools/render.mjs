@@ -49,7 +49,8 @@ if (errors.length) fail(errors);
 
 // Style features no page covers: a new feature needs a page (or a removed one its "removed").
 const covered = new Set(features.flatMap(f => f.resolved.entries.map(e => e.feature)));
-const uncovered = Object.keys(analysis.features).filter(n => !covered.has(n));
+const ignored = new Set(guide.ignore_features ?? []);
+const uncovered = Object.keys(analysis.features).filter(n => !covered.has(n) && !ignored.has(n));
 for (const n of uncovered) console.warn(`::warning::no page covers style feature "${n}" (${analysis.features[n].codes.join(', ')})`);
 for (const f of features.filter(f => !f.style.length)) console.warn(`::warning::features/${f.id}.md: not linked to any style layers`);
 console.log(`${features.length} pages, ${features.reduce((n, f) => n + f.views.length, 0)} views, styles ${version}`);

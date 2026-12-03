@@ -11,6 +11,10 @@ tileserver: https://tileserver.releasablebasemaptiles.io
 # Styles shown for every view unless a view lists its own.
 styles: [TOPO, DARK, OVERLAY]
 
+# Style features deliberately left out of the guide. The build warns about any
+# other style feature that no page covers.
+ignore_features: ["Ocean", "Shoreline Construction", "Road Route Marker"]
+
 image:
   # Map window in CSS pixels: smaller is closer in (the feature fills more of the
   # image). Rendered at `scale` for sharp labels, then saved

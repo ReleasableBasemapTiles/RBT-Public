@@ -12,13 +12,6 @@ LIGHT) the iconset and its `LICENSE.txt` and `README.txt`. `style.json` is set u
 TileServer GL: its sources are `mbtiles://{RBT}` and `mbtiles://{TERRAIN}`, the sprite is
 `{styleJsonFolder}/sprite`, and glyphs are `{fontstack}/{range}.pbf`.
 
-## Feature guide
-
-[`feature-guide/`](feature-guide/) builds the
-[RBT Feature Guide](https://releasablebasemaptiles.github.io/RBT-Public/feature-guide/): how each
-map feature looks in the TOPO, DARK and OVERLAY styles. Each feature is one file in
-`feature-guide/features/`; see [its README](feature-guide/README.md).
-
 ## Publishing a release
 
 After a styles release, run the **Publish styles** workflow with the release version:
