@@ -1,0 +1,156 @@
+# Build and publish the RBT feature guide (feature-guide/) to GitHub Pages.
+#
+#   pull request  check features/*.md, render the changed images, build the site,
+#                 and attach it as an artifact to download and preview
+#   push to main  publish the "dev" version (unreleased changes)
+#   push to feature-guide  publish the "preview" version, to review the guide
+#                 before it is merged (remove with: mike delete --push
+#                 --deploy-prefix feature-guide preview)
+#   run by hand   publish a release, re-rendering every image with that
+#                 release's styles from RBT_<x>_<y>_<z>/style:
+#
+#     gh workflow run feature-guide.yml -R ReleasableBasemapTiles/RBT-Public -f version=2.1.0
+#
+# The site is built with Zensical. Versions are kept by mike (the Zensical
+# team's fork) on the gh-pages branch under feature-guide/, so a
+# released version's pages and images never change once published. GitHub Pages
+# must be set to deploy from the gh-pages branch.
+
+name: Feature guide
+
+on:
+  pull_request:
+    paths:
+      - "feature-guide/**"
+      - "RBT_*/style/**"
+      - ".github/workflows/feature-guide.yml"
+  push:
+    branches: [main, feature-guide]
+    paths:
+      - "feature-guide/**"
+      - ".github/workflows/feature-guide.yml"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release to publish, without the v (for example 2.1.0). Uses RBT_<x>_<y>_<z>/style."
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: feature-guide-${{ github.event_name == 'pull_request' && github.ref || 'publish' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    working-directory: feature-guide
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write # mike pushes to gh-pages; the pull request path never pushes
+    steps:
+      - name: Check version
+        if: github.event_name == 'workflow_dispatch'
+        working-directory: .
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::version must look like 2.1.0, got '$VERSION'"
+            exit 1
+          fi
+
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # mike commits to gh-pages
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: feature-guide/package-lock.json
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: feature-guide/requirements.txt
+
+      - name: Install
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          pip install -r requirements.txt
+
+      - name: Check feature files
+        run: npm run check
+
+      # Images are not committed. The cache keeps them between runs, and
+      # build/manifest.json lets render.mjs skip the ones that have not changed.
+      - name: Restore rendered images
+        if: github.event_name != 'workflow_dispatch'
+        uses: actions/cache@v6
+        with:
+          path: |
+            feature-guide/docs/maps
+            feature-guide/build
+          key: feature-guide-maps-${{ hashFiles('feature-guide/features/**', 'feature-guide/guide.yml', 'feature-guide/tools/**', 'RBT_*/style/**') }}
+          restore-keys: feature-guide-maps-
+
+      - name: Render images
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          if [[ -n "$VERSION" ]]; then
+            npm run render -- --version "$VERSION" --force
+          else
+            npm run render
+          fi
+
+      - name: Build site
+        run: |
+          python tools/pages.py
+          zensical build --strict
+
+      - name: Upload preview
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v7
+        with:
+          name: feature-guide-site
+          path: feature-guide/site
+          retention-days: 14
+
+      - name: Publish
+        if: github.event_name != 'pull_request'
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin gh-pages --depth=1 || true
+          if [[ -n "$VERSION" ]]; then
+            mike deploy --push --deploy-prefix feature-guide --update-aliases "$VERSION" latest --title "v$VERSION"
+            mike set-default --push --deploy-prefix feature-guide latest
+          elif [[ "$GITHUB_REF" == refs/heads/main ]]; then
+            mike deploy --push --deploy-prefix feature-guide dev --title "dev (unreleased)"
+          else
+            mike deploy --push --deploy-prefix feature-guide preview --title "preview (not merged)"
+            # Until a release exists, send the site's front page to the preview.
+            if ! mike list --deploy-prefix feature-guide | grep -q latest; then
+              mike set-default --push --deploy-prefix feature-guide preview
+            fi
+          fi
+
+      - name: Tag release
+        if: github.event_name == 'workflow_dispatch'
+        working-directory: .
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          git tag -f "feature-guide-v$VERSION"
+          git push -f origin "refs/tags/feature-guide-v$VERSION"

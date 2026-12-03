@@ -1,0 +1,29 @@
+# Settings for the feature guide's map images. Each feature lives in
+# features/<id>.md; see features/_template.md.
+
+# The styles the images are rendered with: the RBT_<x>_<y>_<z> folder in this
+# repository. The release workflow overrides this with the version it publishes.
+styles_version: 2.1.0
+
+# Tiles, glyphs and the viewer the "Open in viewer" links point at.
+tileserver: https://tileserver.releasablebasemaptiles.io
+
+# Styles shown for every view unless a view lists its own.
+styles: [TOPO, DARK, OVERLAY]
+
+image:
+  # Map window in CSS pixels: smaller is closer in (the feature fills more of the
+  # image). Rendered at `scale` for sharp labels, then saved
+  # at `width` x `height`. A view's zoom shows the same area at any `scale`.
+  css_width: 480
+  css_height: 300
+  scale: 2
+  width: 960
+  height: 600
+  quality: 0.72
+  thumb_width: 192
+  thumb_height: 120
+  thumb_quality: 0.6
+  # OVERLAY has no background layer (it is drawn over imagery), so its
+  # images get this colour behind them.
+  overlay_background: "#ffffff"

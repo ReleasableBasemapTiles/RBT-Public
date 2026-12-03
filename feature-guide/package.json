@@ -1,0 +1,15 @@
+{
+  "name": "rbt-feature-guide",
+  "private": true,
+  "description": "Renders the RBT feature guide's map images from features/*.md",
+  "type": "module",
+  "scripts": {
+    "render": "node tools/render.mjs",
+    "check": "node tools/render.mjs --check"
+  },
+  "dependencies": {
+    "maplibre-gl": "^5.24.0",
+    "playwright": "^1.65.2",
+    "yaml": "^2.9.1"
+  }
+}

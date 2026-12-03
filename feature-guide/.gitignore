@@ -1,0 +1,7 @@
+node_modules/
+site/
+# Built by tools/render.mjs and tools/pages.py
+build/
+docs/maps/
+docs/features/
+docs/changes.md

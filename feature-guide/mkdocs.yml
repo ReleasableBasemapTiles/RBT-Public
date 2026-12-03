@@ -1,0 +1,160 @@
+site_name: RBT Feature Guide
+site_description: How Releasable Basemap Tiles (RBT) portrays each map feature in the TOPO, DARK and OVERLAY styles
+site_url: https://releasablebasemaptiles.github.io/RBT-Public/feature-guide/
+repo_name: ReleasableBasemapTiles/RBT-Public
+repo_url: https://github.com/ReleasableBasemapTiles/RBT-Public
+edit_uri: ""
+copyright: >-
+  Map data: <a href="https://www.agc.army.mil">Army Geospatial Center</a>,
+  <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>,
+  <a href="https://fieldmaps.io">FieldMaps</a>, <a href="https://www.naturalearthdata.com">Natural Earth</a>,
+  <a href="https://overturemaps.org">Overture Maps Foundation</a>, <a href="https://esa-worldcover.org">ESA WorldCover</a>,
+  <a href="https://www.usgs.gov">USGS</a>, <a href="https://www.nga.mil">NGA</a>, <a href="https://ourairports.com">OurAirports</a>.
+  Terrain: <a href="https://www.earthdata.nasa.gov/data/instruments/srtm">NASADEM</a>,
+  <a href="https://www.pgc.umn.edu/data/arcticdem/">ArcticDEM</a>,
+  <a href="https://www.usgs.gov/coastal-changes-and-impacts/gmted2010">GMTED2010</a>.
+  RBT styles and icons by the <a href="https://www.agc.army.mil/">US Army Geospatial Center</a>,
+  <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.
+
+theme:
+  name: material
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: blue
+      accent: indigo
+      toggle: { icon: material/brightness-7, name: Switch to dark mode }
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: blue
+      accent: indigo
+      toggle: { icon: material/brightness-4, name: Switch to light mode }
+  features:
+    - navigation.tabs
+    - navigation.indexes
+    - navigation.top
+    - navigation.footer
+    - search.suggest
+    - search.highlight
+    - toc.follow
+  icon:
+    repo: fontawesome/brands/github
+
+extra:
+  version:
+    provider: mike
+    default: latest
+
+extra_css:
+  - assets/guide.css
+extra_javascript:
+  - assets/guide.js
+
+plugins:
+  - search
+  - glightbox:
+      skip_classes: [thumb]
+
+markdown_extensions:
+  - attr_list
+  - md_in_html
+  - admonition
+  - tables
+  - pymdownx.superfences
+  - pymdownx.details
+  - abbr
+  - pymdownx.tabbed:
+      alternate_style: true
+  - toc:
+      permalink: true
+
+# The nav below is written by tools/pages.py from the feature files: do not edit it.
+nav:
+  - Home: index.md
+  - Features:
+      - features/index.md
+      - "Administrative Boundary": features/administrative-boundary.md
+      - "Administrative Subdivision": features/administrative-subdivision.md
+      - "Apron / Taxiway": features/apron-taxiway.md
+      - "Bare Rock": features/bare-rock.md
+      - "Bridge": features/bridge.md
+      - "Building": features/building.md
+      - "Built Up Area": features/built-up-area.md
+      - "Bus Station": features/bus-station.md
+      - "Cable": features/cable.md
+      - "Cart Track": features/cart-track.md
+      - "Cemetery": features/cemetery.md
+      - "Conservation Area": features/conservation-area.md
+      - "Cropland": features/cropland.md
+      - "Dam": features/dam.md
+      - "Ditch": features/ditch.md
+      - "Electric Power Station": features/electric-power-station.md
+      - "Elevation Contour": features/elevation-contour.md
+      - "Ferry Crossing": features/ferry-crossing.md
+      - "Ferry Station": features/ferry-station.md
+      - "Ford": features/ford.md
+      - "Forest": features/forest.md
+      - "Glacier / Ice Shelf": features/glacier-ice-shelf.md
+      - "Golf Course": features/golf-course.md
+      - "Grain Elevator": features/grain-elevator.md
+      - "Grain Storage Structure": features/grain-storage-structure.md
+      - "Grassland": features/grassland.md
+      - "Helipad / Heliport": features/helipad-heliport.md
+      - "Helipad / Heliport (Closed)": features/helipad-heliport-closed.md
+      - "Hydrocarbons Field": features/hydrocarbons-field.md
+      - "Hypsographic Label": features/hypsographic-label.md
+      - "Inland Waterbody": features/inland-waterbody.md
+      - "Intermittent Canal": features/intermittent-canal.md
+      - "Intermittent River": features/intermittent-river.md
+      - "Island": features/island.md
+      - "Land Aerodrome (Not Intact)": features/land-aerodrome-not-intact.md
+      - "Land Aerodrome / Runway": features/land-aerodrome-runway.md
+      - "Lighthouse / Communications Tower": features/lighthouse-communications-tower.md
+      - "Lock": features/lock.md
+      - "Marsh / Bog": features/marsh-bog.md
+      - "Military Installation": features/military-installation.md
+      - "Navigable Canal": features/navigable-canal.md
+      - "Orchard": features/orchard.md
+      - "Park": features/park.md
+      - "Pedestrian Way": features/pedestrian-way.md
+      - "Pipeline": features/pipeline.md
+      - "Port": features/port.md
+      - "Power Substation": features/power-substation.md
+      - "Pumping Station": features/pumping-station.md
+      - "Radar Station": features/radar-station.md
+      - "Railway": features/railway.md
+      - "Railway / Sidetrack (Not Intact)": features/railway-sidetrack-not-intact.md
+      - "Railway / Subway Platform": features/railway-subway-platform.md
+      - "Railway Sidetrack": features/railway-sidetrack.md
+      - "Railway Station": features/railway-station.md
+      - "Railway Tunnel (Not Intact)": features/railway-tunnel-not-intact.md
+      - "Railway Yard": features/railway-yard.md
+      - "Reef": features/reef.md
+      - "Rice Field": features/rice-field.md
+      - "Rig": features/rig.md
+      - "River": features/river.md
+      - "Road": features/road.md
+      - "Road (Unpaved)": features/road-unpaved.md
+      - "Road / Bridge (Not Intact)": features/road-bridge-not-intact.md
+      - "Roadside Rest Area": features/roadside-rest-area.md
+      - "Runway (Not Intact)": features/runway-not-intact.md
+      - "Sand Dunes / Beach": features/sand-dunes-beach.md
+      - "Seaplane Run": features/seaplane-run.md
+      - "Shingle / Shoal": features/shingle-shoal.md
+      - "Sports Ground": features/sports-ground.md
+      - "Stadium": features/stadium.md
+      - "Storage Tank / Water Tower": features/storage-tank-water-tower.md
+      - "Subway": features/subway.md
+      - "Swamp": features/swamp.md
+      - "Thicket / Brush / Scrub": features/thicket-brush-scrub.md
+      - "Tidal Water": features/tidal-water.md
+      - "Tower (Non-Communication)": features/tower-non-communication.md
+      - "Trail / Foot Path / Cycleway": features/trail-foot-path-cycleway.md
+      - "Tunnel": features/tunnel.md
+      - "Vineyard": features/vineyard.md
+      - "Water Aerodrome": features/water-aerodrome.md
+      - "Wetland (Small Scale)": features/wetland-small-scale.md
+      - "Wind Farm": features/wind-farm.md
+      - "Wind Turbine (Offshore)": features/wind-turbine-offshore.md
+      - "Wind Turbine (Onshore)": features/wind-turbine-onshore.md
+  - Changes by version: changes.md

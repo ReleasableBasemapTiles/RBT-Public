@@ -1,0 +1,280 @@
+"""Writes the generated pages from build/features.json.
+
+tools/render.mjs reads features/*.md, joins each page to its layers in the RBT styles,
+renders the map images into docs/maps/ and writes build/features.json. This script
+turns that file into:
+
+  docs/features/index.md   the table of contents (sortable, filterable)
+  docs/features/<id>.md    one page per feature
+  docs/changes.md          what changed in each version
+
+Run `npm run render` and then `python tools/pages.py` before `zensical build`.
+"""
+
+from __future__ import annotations
+
+import html
+import shutil
+import sys
+import json
+from collections import defaultdict
+from pathlib import Path
+
+
+STYLE_NAMES = {"TOPO": "Topographic", "DARK": "Dark", "OVERLAY": "Overlay"}
+KIND_NAMES = {"drawn": "Drawn", "icons": "Icon", "labels": "Label"}
+MAX_Z = 22
+# Map scale at zoom level z, as the RBT feature slides give it (1:443,744,128 at z0).
+SCALE = {z: 443_744_128 // 2**z for z in range(MAX_Z + 1)}
+
+
+def _version_key(v: str) -> tuple[int, ...]:
+    return tuple(int(p) for p in v.split("."))
+
+
+def _esc(text: str) -> str:
+    return html.escape(str(text)).replace("|", "&#124;")
+
+
+def scale(z: int) -> str:
+    return f"1:{SCALE[z]:,}"
+
+
+def zoom_text(ranges: list[list[int]], with_scale: bool = True) -> str:
+    """[[9, 22]] -> "ZL 9+ (1:866,687)"; [[3, 12]] -> "ZL 3–12 (1:55,468,016 – 1:108,335)"."""
+    parts = []
+    for a, b in ranges:
+        if b >= MAX_Z:
+            parts.append(f"ZL {a}+" + (f" <small>({scale(a)})</small>" if with_scale else ""))
+        elif a == b:
+            parts.append(f"ZL {a}" + (f" <small>({scale(a)})</small>" if with_scale else ""))
+        else:
+            parts.append(f"ZL {a}–{b}" + (f" <small>({scale(a)} – {scale(b)})</small>" if with_scale else ""))
+    return "<br>".join(parts)
+
+
+def _first(ranges: list[list[int]]) -> int | None:
+    return ranges[0][0] if ranges else None
+
+
+def _glance(f: dict, styles: list[str]) -> list[str]:
+    """Zoom levels at which each style feature is drawn / has icons / has labels, per style."""
+    head = "| | " + " | ".join(STYLE_NAMES.get(s, s) for s in styles) + " |"
+    out = [head, "|---" * (len(styles) + 1) + "|"]
+    for e in f["resolved"]["entries"]:
+        # Entries chosen by layer or attribute alone have no feature name: use the page's.
+        title = _esc(e["feature"] or f["name"])
+        codes = ", ".join(c for c in e["codes"] if c not in ("N/A", "No Code"))
+        where = " · ".join(f"{k} = {' / '.join(map(str, v if isinstance(v, list) else [v]))}"
+                           for k, v in (e.get("where") or {}).items())
+        for kind in ("drawn", "icons", "labels"):
+            cells = [e["styles"][s][kind] for s in styles]
+            if not any(cells):
+                continue
+            label = (f"**{title}**" + (f" `{codes}`" if codes else "") + (f" <small>{_esc(where)}</small>" if where else "")
+                     + f" · {KIND_NAMES[kind].lower()}")
+            vals = []
+            for s in styles:
+                st = e["styles"][s]
+                if not st["layers"]:
+                    vals.append('<span class="rbt-missing">Not in this style</span>')
+                else:
+                    vals.append(zoom_text(st[kind]) or "—")
+            out.append(f"| {label} | " + " | ".join(vals) + " |")
+    return out + [""]
+
+
+def _dps(f: dict) -> list[str]:
+    groups: dict[tuple, list[str]] = defaultdict(list)
+    for d in f["dps"]:
+        key = (tuple(d["products"]), d.get("document", ""), d.get("feature", ""), tuple(d["geometry"]))
+        if d.get("attributes"):
+            groups[key].append(d["attributes"])
+        else:
+            groups.setdefault(key, [])
+    out = ["| Product | DPS feature | Attributes | Geometry |", "|---|---|---|---|"]
+    for (products, document, feature, geometry), attrs in groups.items():
+        chips = " ".join(f'<span class="rbt-chip">{p}</span>' for p in products)
+        if document:
+            chips += f"<br><small>{_esc(document)}</small>"
+        attr = "<br>".join(_esc(a.replace(" / ", " · ")) for a in attrs) or "—"
+        out.append(f"| {chips} | {_esc(feature) or '—'} | {attr} | {_esc(', '.join(geometry)) or '—'} |")
+    return out + [""]
+
+
+def _layers(f: dict, styles: list[str]) -> list[str]:
+    rows: dict[str, dict] = {}
+    for s in styles:
+        for e in f["resolved"]["entries"]:
+            for layer in e["styles"][s]["layers"]:
+                r = rows.setdefault(layer["id"], {"layer": layer, "zooms": {}})
+                r["zooms"][s] = layer["zooms"]
+    if not rows:
+        return []
+    abbrev = "".join(f'<abbr title="{STYLE_NAMES.get(s, s)}">{s[0]}</abbr> ' for s in styles)
+    out = [
+        '??? info "Style layers"',
+        "",
+        f"    The layers in the RBT styles that draw this feature, with the zoom levels each draws at ({abbrev.strip()}).",
+        "    A filter written `from ZL n` only matches from that zoom level.",
+        "",
+        "    | Layer | Kind | Data | Zoom levels | Filter |",
+        "    |---|---|---|---|---|",
+    ]
+    for r in rows.values():
+        layer = r["layer"]
+        zs = sorted({json.dumps(z) for z in r["zooms"].values()})
+        if len(zs) == 1 and len(r["zooms"]) == len(styles):
+            zcell = zoom_text(r["zooms"][styles[0]], with_scale=False) or "—"
+        else:
+            zcell = "<br>".join(f"{s[0]}: {zoom_text(r['zooms'][s], False) or '—'}" for s in styles if s in r["zooms"])
+            missing = [s for s in styles if s not in r["zooms"]]
+            if missing:
+                zcell += "<br>" + ", ".join(f"not in {s[0]}" for s in missing)
+        zstyled = f"<br><small>changes with zoom: {', '.join(layer['zoom_styling'])}</small>" if layer["zoom_styling"] else ""
+        out.append(
+            f"    | `{layer['id']}` | {layer['kind']} | {_esc(layer['source_layer'] or '')} | {zcell} "
+            f"| <small>{_esc(layer['filter'])}</small>{zstyled} |"
+        )
+    return out + [""]
+
+
+def _feature_page(f: dict, data: dict) -> str:
+    ts = data["tileserver"].rstrip("/")
+    styles = data["styles"]
+    out = [f"# {_esc(f['name'])}", ""]
+
+    revised = sorted(f["revised"], key=_version_key)
+    badges = [f'<span class="rbt-badge">Since v{f["since"]}</span>']
+    badges += [f'<span class="rbt-badge rbt-revised">Revised v{v}</span>' for v in revised]
+    if f["removed"]:
+        badges.append(f'<span class="rbt-badge rbt-removed">Removed v{f["removed"]}</span>')
+    out += [" ".join(badges), ""]
+
+    if f["resolved"]["entries"]:
+        out += ["## Visibility Range", ""] + _glance(f, styles)
+    else:
+        out += ['!!! warning "Not tagged in the styles"',
+                "    No layer in the RBT styles is tagged with this feature yet, so its zoom levels cannot be shown.", ""]
+    if f["dps"]:
+        out += ["## DPS Alignment", ""] + _dps(f)
+    if f["notes"]:
+        out += ["## Notes", "", f["notes"], ""]
+    if f["changes"]:
+        out += ["## Changes", ""] + [f"- **v{c['version']}**: {c['note']}" for c in f["changes"]] + [""]
+
+    images = defaultdict(dict)
+    for im in f["images"]:
+        images[im["view"]][im["style"]] = im
+    out += ["## Examples", ""]
+    for i, view in enumerate(f["views"]):
+        out += [f"### {_esc(view['caption'])}", ""]
+        for style in view["styles"]:
+            im = images[i][style]
+            name = STYLE_NAMES.get(style, style)
+            url = f"{ts}/styles/RBT-{style}/?vector#{im['hash']}"
+            alt = f"{f['name']}, {view['caption']}, {name} style"
+            note = '<span class="rbt-missing">Not shown in this style</span> · ' if im["drawn"] == 0 else ""
+            out += [
+                f'=== "{name}"',
+                "",
+                f"    ![{_esc(alt)}](../maps/{f['id']}/{im['file']}){{ .rbt-map loading=lazy width=960 height=600 }}",
+                "",
+                f'    <p class="rbt-caption">{note}<a href="{url}" target="_blank" rel="noopener">Open in viewer</a>'
+                f' <code>{im["hash"]}</code></p>',
+                "",
+            ]
+    out += _layers(f, styles)
+    out += ['<p class="rbt-back" markdown>[← All features](index.md)</p>', ""]
+    return "\n".join(out)
+
+
+def _index_page(features: list[dict], styles: list[str]) -> str:
+    out = [
+        "# Features",
+        "",
+        "Select a column heading to sort the table, or type in the box to filter it. Zoom levels are the first at which a feature appears in any style.",
+        "",
+        '<input class="rbt-filter md-input" type="search" placeholder="Filter by name, FCODE, DPS product or version…" aria-label="Filter features">',
+        "",
+        '<table class="rbt-toc">',
+        "<thead><tr><th data-nosort></th><th>Feature</th><th>FCODE</th><th>Drawn from</th><th>Labels from</th>"
+        "<th>Since</th><th>DPS</th></tr></thead>",
+        "<tbody>",
+    ]
+    for f in features:
+        thumb = f"../maps/{f['id']}/thumb.webp"
+        codes = sorted({c for e in f["resolved"]["entries"] for c in e["codes"] if c not in ("N/A", "No Code")})
+        def first(kinds: tuple[str, ...]) -> int | None:
+            zs = [_first(e["styles"][s][k]) for e in f["resolved"]["entries"] for s in styles for k in kinds]
+            zs = [z for z in zs if z is not None]
+            return min(zs) if zs else None
+        drawn, labels = first(("drawn", "icons")), first(("labels",))
+        cell = lambda z: (f'<td data-sort="{z:02d}">ZL {z}<br><small>{scale(z)}</small></td>' if z is not None else '<td data-sort="99">—</td>')
+        products = [p for p in ["GNC", "JNC", "ONC", "TPC", "JOG", "TM"] if any(p in d["products"] for d in f["dps"])]
+        since = f["since"]
+        cls = ' class="rbt-removed-row"' if f["removed"] else ""
+        out.append(
+            f'<tr{cls}><td><a href="{f["id"]}/"><img class="thumb" src="{thumb}" alt="" width="96" height="60" loading="lazy"></a></td>'
+            f'<td><a href="{f["id"]}/">{_esc(f["name"])}</a></td><td>{_esc(", ".join(codes))}</td>'
+            f"{cell(drawn)}{cell(labels)}<td>{_esc(since)}</td><td>{_esc(' '.join(products))}</td></tr>"
+        )
+    out += ["</tbody>", "</table>", ""]
+    return "\n".join(out)
+
+
+def _changes_page(features: list[dict], data: dict) -> str:
+    by_version: dict[str, dict[str, list[str]]] = defaultdict(lambda: defaultdict(list))
+    for f in features:
+        link = f"[{f['name']}](features/{f['id']}.md)"
+        by_version[f["since"]]["Added"].append(link)
+        for v in f["revised"]:
+            by_version[v]["Revised"].append(link)
+        for c in f["changes"]:
+            by_version[c["version"]]["Notes"].append(f"{link}: {c['note']}")
+        if f["removed"]:
+            by_version[f["removed"]]["Removed"].append(link)
+    out = ["# Changes by version", ""]
+    for v in sorted(by_version, key=_version_key, reverse=True):
+        out += [f"## v{v}", ""]
+        for kind in ("Added", "Revised", "Notes", "Removed"):
+            items = by_version[v].get(kind)
+            if items:
+                out += [f"**{kind}**", ""] + [f"- {i}" for i in sorted(dict.fromkeys(items))] + [""]
+    return "\n".join(out)
+
+
+NAV_MARK = "# The nav below is written by tools/pages.py"
+
+
+def _write_nav(config: Path, features: list[dict]) -> None:
+    """Replaces everything after NAV_MARK in mkdocs.yml with the site's navigation."""
+    text = config.read_text(encoding="utf-8")
+    head = text.split(NAV_MARK)[0].rstrip("\n")
+    lines = [head, "", NAV_MARK + " from the feature files: do not edit it.", "nav:",
+             "  - Home: index.md", "  - Features:", "      - features/index.md"]
+    lines += [f"      - {json.dumps(f['name'])}: features/{f['id']}.md" for f in features]
+    lines += ["  - Changes by version: changes.md", ""]
+    config.write_text("\n".join(lines), encoding="utf-8")
+
+
+def main() -> None:
+    docs = Path(__file__).resolve().parent.parent / "docs"
+    path = docs.parent / "build" / "features.json"
+    if not path.exists():
+        sys.exit(f"{path} is missing: run `npm run render` first")
+    data = json.loads(path.read_text(encoding="utf-8"))
+    features = sorted(data["features"], key=lambda f: f["name"].lower())
+    out = docs / "features"
+    shutil.rmtree(out, ignore_errors=True)
+    out.mkdir()
+    (out / "index.md").write_text(_index_page(features, data["styles"]), encoding="utf-8")
+    for f in features:
+        (out / f"{f['id']}.md").write_text(_feature_page(f, data), encoding="utf-8")
+    (docs / "changes.md").write_text(_changes_page(features, data), encoding="utf-8")
+    _write_nav(docs.parent / "mkdocs.yml", features)
+    print(f"wrote {len(features)} feature pages, the index and changes.md")
+
+
+if __name__ == "__main__":
+    main()
