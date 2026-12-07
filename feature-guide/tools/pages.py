@@ -57,11 +57,11 @@ def _first(ranges: list[list[int]]) -> int | None:
     return ranges[0][0] if ranges else None
 
 
-def _glance(f: dict, styles: list[str]) -> list[str]:
+def _glance(f: dict, entries: list[dict], styles: list[str]) -> list[str]:
     """Zoom levels at which each style feature is drawn / has icons / has labels, per style."""
     head = "| | " + " | ".join(STYLE_NAMES.get(s, s) for s in styles) + " |"
     out = [head, "|---" * (len(styles) + 1) + "|"]
-    for e in f["resolved"]["entries"]:
+    for e in entries:
         # Entries chosen by layer or attribute alone have no feature name: use the page's.
         title = _esc(e["feature"] or f["name"])
         codes = ", ".join(c for c in e["codes"] if c not in ("N/A", "No Code"))
@@ -82,6 +82,31 @@ def _glance(f: dict, styles: list[str]) -> list[str]:
                     vals.append(zoom_text(st[kind]) or "—")
             out.append(f"| {label} | " + " | ".join(vals) + " |")
     return out + [""]
+
+
+def _vblock(version: str, newest: str, lines: list[str]) -> list[str]:
+    """Content for one RBT version. The version menu in the header shows one version's
+    blocks and hides the others; without JavaScript the newest version shows."""
+    hidden = "" if version == newest else " hidden"
+    return [f'<div class="rbt-v" data-version="{version}"{hidden} markdown>', ""] + lines + ["", "</div>", ""]
+
+
+def _change_note(v: dict) -> str:
+    if v["previous"] is None:
+        return ""
+    if v["same_as_previous"]:
+        return f'<p class="rbt-vnote">Drawn the same way as in RBT {v["previous"]}.</p>'
+    return f'<p class="rbt-vnote rbt-changed">Changed from RBT {v["previous"]}.</p>'
+
+
+def _absent(f: dict, version: str) -> str:
+    if f["removed"] and _version_key(version) >= _version_key(f["removed"]):
+        why = f"It was removed in RBT {f['removed']}."
+    elif _version_key(version) < _version_key(f["since"]):
+        why = f"It was added in RBT {f['since']}."
+    else:
+        why = "Its layers do not draw it in this version."
+    return f'<p class="rbt-vnote rbt-absent">Not in RBT {version}. {why}</p>'
 
 
 def _dps(f: dict) -> list[str]:
@@ -142,17 +167,28 @@ def _layers(f: dict, styles: list[str]) -> list[str]:
 def _feature_page(f: dict, data: dict) -> str:
     ts = data["tileserver"].rstrip("/")
     styles = data["styles"]
+    all_versions = data["versions"]  # newest first
+    newest = all_versions[0]
+    mine = {v["version"]: v for v in f["versions"]}
     out = [f"# {_esc(f['name'])}", ""]
 
-    revised = sorted(f["revised"], key=_version_key)
-    badges = [f'<span class="rbt-badge">Since v{f["since"]}</span>']
-    badges += [f'<span class="rbt-badge rbt-revised">Revised v{v}</span>' for v in revised]
+    codes = sorted({c for e in f["resolved"]["entries"] for c in e["codes"] if c not in ("N/A", "No Code")})
+    products = [p for p in ["GNC", "JNC", "ONC", "TPC", "JOG", "TM"] if any(p in d["products"] for d in f["dps"])]
+    badges = [f'<span class="rbt-badge rbt-code" title="FCODE">{_esc(c)}</span>' for c in codes]
+    badges += [f'<span class="rbt-badge">Since v{f["since"]}</span>']
+    badges += [f'<span class="rbt-badge rbt-revised">Revised v{v}</span>' for v in sorted(f["revised"], key=_version_key)]
     if f["removed"]:
         badges.append(f'<span class="rbt-badge rbt-removed">Removed v{f["removed"]}</span>')
-    out += [" ".join(badges), ""]
+    badges += [f'<span class="rbt-chip">{p}</span>' for p in products]
+    out += ['<p class="rbt-badges">' + " ".join(badges) + "</p>", ""]
 
     if f["resolved"]["entries"]:
-        out += ["## Visibility Range", ""] + _glance(f, styles)
+        out += ["## Visibility Range", ""]
+        for v in all_versions:
+            if v in mine:
+                out += _vblock(v, newest, [_change_note(mine[v]), ""] + _glance(f, mine[v]["entries"], styles))
+            else:
+                out += _vblock(v, newest, [_absent(f, v)])
     else:
         out += ['!!! warning "Not tagged in the styles"',
                 "    No layer in the RBT styles is tagged with this feature yet, so its zoom levels cannot be shown.", ""]
@@ -165,35 +201,48 @@ def _feature_page(f: dict, data: dict) -> str:
 
     images = defaultdict(dict)
     for im in f["images"]:
-        images[im["view"]][im["style"]] = im
+        images[(im["version"], im["view"])][im["style"]] = im
     out += ["## Examples", ""]
     for i, view in enumerate(f["views"]):
         out += [f"### {_esc(view['caption'])}", ""]
-        for style in view["styles"]:
-            im = images[i][style]
-            name = STYLE_NAMES.get(style, style)
-            url = f"{ts}/styles/RBT-{style}/?vector#{im['hash']}"
-            alt = f"{f['name']}, {view['caption']}, {name} style"
-            note = '<span class="rbt-missing">Not shown in this style</span> · ' if im["drawn"] == 0 else ""
-            out += [
-                f'=== "{name}"',
-                "",
-                f"    ![{_esc(alt)}](../maps/{f['id']}/{im['file']}){{ .rbt-map loading=lazy width=960 height=600 }}",
-                "",
-                f'    <p class="rbt-caption">{note}<a href="{url}" target="_blank" rel="noopener">Open in viewer</a>'
-                f' <code>{im["hash"]}</code></p>',
-                "",
-            ]
+        for v in all_versions:
+            if v not in mine:
+                out += _vblock(v, newest, [_absent(f, v)])
+                continue
+            cards = ['<div class="rbt-grid" markdown>', ""]
+            for style in view["styles"]:
+                im = images[(v, i)][style]
+                name = STYLE_NAMES.get(style, style)
+                url = f"{ts}/styles/RBT-{style}/?vector#{im['hash']}"
+                alt = f"{f['name']}, {view['caption']}, {name} style, RBT {v}"
+                missing = '<br><span class="rbt-missing">Not shown in this style</span>' if im["drawn"] == 0 else ""
+                title = "Open in the viewer" if v == data["styles_version"] else "Open this place in the viewer (current styles)"
+                cards += [
+                    '<figure class="rbt-card" markdown>',
+                    "",
+                    f"![{_esc(alt)}](../maps/{f['id']}/{im['file']}){{ .rbt-map loading=lazy width=960 height=600 }}",
+                    "",
+                    f'<figcaption><strong>{name}</strong>{missing}<br>'
+                    f'<a href="{url}" target="_blank" rel="noopener" title="{title}">#{im["hash"]}</a></figcaption>',
+                    "",
+                    "</figure>",
+                    "",
+                ]
+            cards += ["</div>"]
+            out += _vblock(v, newest, cards)
     out += _layers(f, styles)
     out += ['<p class="rbt-back" markdown>[← All features](index.md)</p>', ""]
     return "\n".join(out)
 
 
-def _index_page(features: list[dict], styles: list[str]) -> str:
+def _index_page(features: list[dict], data: dict) -> str:
+    styles = data["styles"]
+    all_versions = data["versions"]
     out = [
         "# Features",
         "",
-        "Select a column heading to sort the table, or type in the box to filter it. Zoom levels are the first at which a feature appears in any style.",
+        "Select a column heading to sort the table, or type in the box to filter it. Zoom levels are the first "
+        "at which a feature appears in any style of the RBT version chosen at the top of the page.",
         "",
         '<input class="rbt-filter md-input" type="search" placeholder="Filter by name, FCODE, DPS product or version…" aria-label="Filter features">',
         "",
@@ -205,19 +254,27 @@ def _index_page(features: list[dict], styles: list[str]) -> str:
     for f in features:
         thumb = f"../maps/{f['id']}/thumb.webp"
         codes = sorted({c for e in f["resolved"]["entries"] for c in e["codes"] if c not in ("N/A", "No Code")})
-        def first(kinds: tuple[str, ...]) -> int | None:
-            zs = [_first(e["styles"][s][k]) for e in f["resolved"]["entries"] for s in styles for k in kinds]
+        def first(entries: list[dict], kinds: tuple[str, ...]) -> int | None:
+            zs = [_first(e["styles"][s][k]) for e in entries for s in styles for k in kinds]
             zs = [z for z in zs if z is not None]
             return min(zs) if zs else None
-        drawn, labels = first(("drawn", "icons")), first(("labels",))
-        cell = lambda z: (f'<td data-sort="{z:02d}">ZL {z}<br><small>{scale(z)}</small></td>' if z is not None else '<td data-sort="99">—</td>')
+        def cell(kinds: tuple[str, ...]) -> str:
+            # One value per version: the version menu shows the chosen one and sorts by it.
+            sorts, spans = {}, []
+            for v in f["versions"]:
+                z = first(v["entries"], kinds)
+                sorts[v["version"]] = f"{z:02d}" if z is not None else "99"
+                text = f"ZL {z}<br><small>{scale(z)}</small>" if z is not None else "—"
+                spans.append(f'<span class="rbt-v" data-version="{v["version"]}">{text}</span>')
+            return (f"<td data-sort=\"{sorts[f['versions'][0]['version']]}\" data-sorts='{json.dumps(sorts)}'>"
+                    + "".join(spans) + "</td>")
         products = [p for p in ["GNC", "JNC", "ONC", "TPC", "JOG", "TM"] if any(p in d["products"] for d in f["dps"])]
-        since = f["since"]
         cls = ' class="rbt-removed-row"' if f["removed"] else ""
+        present = " ".join(v["version"] for v in f["versions"])
         out.append(
-            f'<tr{cls}><td><a href="{f["id"]}/"><img class="thumb" src="{thumb}" alt="" width="96" height="60" loading="lazy"></a></td>'
+            f'<tr{cls} data-versions="{present}"><td><a href="{f["id"]}/"><img class="thumb" src="{thumb}" alt="" width="96" height="60" loading="lazy"></a></td>'
             f'<td><a href="{f["id"]}/">{_esc(f["name"])}</a></td><td>{_esc(", ".join(codes))}</td>'
-            f"{cell(drawn)}{cell(labels)}<td>{_esc(since)}</td><td>{_esc(' '.join(products))}</td></tr>"
+            f"{cell(('drawn', 'icons'))}{cell(('labels',))}<td>{_esc(f['since'])}</td><td>{_esc(' '.join(products))}</td></tr>"
         )
     out += ["</tbody>", "</table>", ""]
     return "\n".join(out)
@@ -268,10 +325,13 @@ def main() -> None:
     out = docs / "features"
     shutil.rmtree(out, ignore_errors=True)
     out.mkdir()
-    (out / "index.md").write_text(_index_page(features, data["styles"]), encoding="utf-8")
+    (out / "index.md").write_text(_index_page(features, data), encoding="utf-8")
     for f in features:
         (out / f"{f['id']}.md").write_text(_feature_page(f, data), encoding="utf-8")
     (docs / "changes.md").write_text(_changes_page(features, data), encoding="utf-8")
+    # The RBT versions for the version menu in the header (docs/assets/guide.js).
+    (docs / "assets" / "versions.js").write_text(
+        f"window.RBT_VERSIONS = {json.dumps(data['versions'])};\n", encoding="utf-8", newline="\n")
     _write_nav(docs.parent / "mkdocs.yml", features)
     print(f"wrote {len(features)} feature pages, the index and changes.md")
 

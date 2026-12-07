@@ -8,8 +8,9 @@
 //   node tools/render.mjs --snap             also move each view whose feature is off-centre
 //                                            onto the nearest place it is drawn (edits features/*.md)
 //
-// Each view is drawn with MapLibre GL JS in headless Chromium, using the style.json and
-// sprites from RBT_<x>_<y>_<z>/style/ and the public tileserver's tiles and glyphs.
+// Each view is drawn with MapLibre GL JS in headless Chromium, once for each style version
+// the page shows, using the style.json and sprites from RBT_<x>_<y>_<z>/style/ and the
+// public tileserver's tiles and glyphs.
 // While drawing, it asks the map which of the page's layers drew anything, and where:
 // a style that draws none of them is marked "not shown"; a view whose nearest drawn
 // feature is far from the centre is reported (and moved, with --snap).
@@ -22,7 +23,7 @@ import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import YAML from 'yaml';
 import { loadFeatures, resolveStyle, viewImages } from './features.mjs';
-import { analyse, changesByVersion } from './style.mjs';
+import { analyse, changesByVersion, styleVersions } from './style.mjs';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const REPO = path.dirname(ROOT);
@@ -38,12 +39,35 @@ const version = opt('--version') ?? guide.styles_version;
 const STYLE_DIR = path.join(REPO, `RBT_${version.replaceAll('.', '_')}`, 'style');
 if (!fs.existsSync(STYLE_DIR)) fail([`${path.relative(REPO, STYLE_DIR)} does not exist`]);
 
+// Pages show the feature in every style version in the repository up to this one (from
+// guide.yml's first_version on), newest first. Older versions are drawn over today's tiles.
+const vkey = v => v.split('.').map(Number);
+const cmpV = (a, b) => { const x = vkey(a), y = vkey(b); for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] - y[i]; return 0; };
+const versions = styleVersions(REPO)
+  .filter(v => cmpV(v, version) <= 0 && (!guide.first_version || cmpV(v, guide.first_version) >= 0))
+  .sort((a, b) => cmpV(b, a));
+const analyses = Object.fromEntries(versions.map(v => [v, analyse(REPO, v, guide.styles)]));
+const analysis = analyses[version];
+
 const { features, errors } = loadFeatures(path.join(ROOT, 'features'), guide);
-const analysis = analyse(REPO, version, guide.styles);
+// A layer as it draws, without its metadata: two versions draw a feature the same way when
+// its layers are the same in every style.
+const drawing = (v, sn, id) => { const l = analyses[v].layers[sn].find(x => x.id === id); const { metadata, ...rest } = l.raw; return rest; };
+const signature = (v, r) => JSON.stringify(guide.styles.map(sn => r.styles[sn].map(id => drawing(v, sn, id))));
 for (const f of features) {
   const r = resolveStyle(f, analysis, guide.styles);
   f.resolved = r.resolved;
   errors.push(...r.errors.map(e => `features/${f.id}.md: ${e}`));
+  if (r.errors.length) continue;
+  // The versions the feature is in: from "since", before "removed", and drawn by some layer.
+  f.byVersion = {};
+  for (const v of versions) {
+    if (cmpV(v, f.since) < 0 || (f.removed && cmpV(v, f.removed) >= 0 && v !== version)) continue;
+    const rv = v === version ? f.resolved : resolveStyle(f, analyses[v], guide.styles, { older: true }).resolved;
+    if (v !== version && !guide.styles.some(sn => rv.styles[sn].length)) continue;
+    f.byVersion[v] = rv;
+  }
+  f.versions = Object.keys(f.byVersion);
 }
 if (errors.length) fail(errors);
 
@@ -66,18 +90,22 @@ const ts = guide.tileserver.replace(/\/$/, '');
 const mlPath = require.resolve('maplibre-gl/dist/maplibre-gl.js');
 const mlVersion = require('maplibre-gl/package.json').version;
 
-// Style JSON per style, pointed at the public tiles and glyphs and at local sprites.
+// Style JSON per version and style ("2.1.0/TOPO"), pointed at the public tiles and glyphs
+// and at that version's sprites.
+const styleDir = v => path.join(REPO, `RBT_${v.replaceAll('.', '_')}`, 'style');
 const styles = {}, styleHash = {};
-for (const name of guide.styles) {
-  const dir = path.join(STYLE_DIR, `RBT-${name}`);
-  const s = JSON.parse(fs.readFileSync(path.join(dir, 'style.json'), 'utf8'));
-  for (const [id, src] of Object.entries(s.sources)) if (/^mbtiles:/.test(src.url ?? '')) src.url = `${ts}/data/${id}.json`;
-  s.glyphs = `${ts}/fonts/{fontstack}/{range}.pbf`;
-  s.sprite = `https://sprites.invalid/RBT-${name}/sprite`;
-  styles[name] = s;
-  const h = crypto.createHash('sha1');
-  for (const f of fs.readdirSync(dir).sort()) h.update(f).update(fs.readFileSync(path.join(dir, f)));
-  styleHash[name] = h.digest('hex');
+for (const v of versions) {
+  for (const name of guide.styles) {
+    const dir = path.join(styleDir(v), `RBT-${name}`);
+    const s = JSON.parse(fs.readFileSync(path.join(dir, 'style.json'), 'utf8'));
+    for (const [id, src] of Object.entries(s.sources)) if (/^mbtiles:/.test(src.url ?? '')) src.url = `${ts}/data/${id}.json`;
+    s.glyphs = `${ts}/fonts/{fontstack}/{range}.pbf`;
+    s.sprite = `https://sprites.invalid/${v}/RBT-${name}/sprite`;
+    styles[`${v}/${name}`] = s;
+    const h = crypto.createHash('sha1');
+    for (const f of fs.readdirSync(dir).sort()) h.update(f).update(fs.readFileSync(path.join(dir, f)));
+    styleHash[`${v}/${name}`] = h.digest('hex');
+  }
 }
 
 const manifestFile = path.join(DATA, 'manifest.json');
@@ -87,22 +115,27 @@ const jobs = [];
 for (const f of features) {
   for (const im of viewImages(f)) {
     const key = `${f.id}/${im.file}`;
-    const layers = f.resolved.checks[im.style];
-    const hash = crypto.createHash('sha1').update(JSON.stringify({ cam: im.camera, style: styleHash[im.style], img, mlVersion, thumb: im.thumb, layers })).digest('hex');
+    const layers = f.byVersion[im.version].checks[im.style];
+    const sk = `${im.version}/${im.style}`;
+    const hash = crypto.createHash('sha1').update(JSON.stringify({ cam: im.camera, style: styleHash[sk], img, mlVersion, thumb: im.thumb, layers })).digest('hex');
     const file = path.join(OUT, f.id, im.file);
     if ((only && !only.includes(f.id)) || (!flag('--force') && manifest[key]?.hash === hash && fs.existsSync(file))) continue;
-    jobs.push({ ...im, key, hash, file, id: f.id, layers });
+    jobs.push({ ...im, key, sk, hash, file, id: f.id, layers });
   }
 }
 // Remove images of pages and views that no longer exist, so they are not published.
 const wanted = new Set(features.flatMap(f => [...viewImages(f).map(im => `${f.id}/${im.file}`), `${f.id}/thumb.webp`]));
 let pruned = 0;
-for (const dir of fs.existsSync(OUT) ? fs.readdirSync(OUT, { withFileTypes: true }).filter(d => d.isDirectory()) : []) {
-  for (const file of fs.readdirSync(path.join(OUT, dir.name))) {
-    if (!wanted.has(`${dir.name}/${file}`)) { fs.rmSync(path.join(OUT, dir.name, file)); pruned++; }
+const prune = rel => {
+  for (const d of fs.readdirSync(path.join(OUT, rel), { withFileTypes: true })) {
+    const r = rel ? `${rel}/${d.name}` : d.name;
+    if (d.isDirectory()) {
+      prune(r);
+      if (!fs.readdirSync(path.join(OUT, r)).length) fs.rmdirSync(path.join(OUT, r));
+    } else if (!wanted.has(r)) { fs.rmSync(path.join(OUT, r)); pruned++; }
   }
-  if (!fs.readdirSync(path.join(OUT, dir.name)).length) fs.rmdirSync(path.join(OUT, dir.name));
-}
+};
+prune('');
 for (const key of Object.keys(manifest)) if (!wanted.has(key)) delete manifest[key];
 fs.writeFileSync(manifestFile, JSON.stringify(manifest, null, 1));
 if (pruned) console.log(`removed ${pruned} images of views that no longer exist`);
@@ -113,7 +146,8 @@ if (jobs.length) {
   const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader', '--ignore-gpu-blocklist'] });
   const ctx = await browser.newContext({ viewport: { width: img.css_width, height: img.css_height }, deviceScaleFactor: img.scale });
   await ctx.route('https://sprites.invalid/**', route => {
-    const file = path.join(STYLE_DIR, new URL(route.request().url()).pathname.slice(1));
+    const [v, ...rest] = new URL(route.request().url()).pathname.slice(1).split('/');
+    const file = path.join(styleDir(v), ...rest);
     if (!fs.existsSync(file)) return route.fulfill({ status: 404 });
     route.fulfill({ body: fs.readFileSync(file), contentType: file.endsWith('.png') ? 'image/png' : 'application/json' });
   });
@@ -213,10 +247,10 @@ if (jobs.length) {
       const j = queue.shift();
       const out = { ...img, thumb: j.thumb, background: j.style === 'OVERLAY' ? img.overlay_background : '#ffffff' };
       try {
-        const r = await page.evaluate(([s, st, cam, o, ids]) => window.shot(s, st, cam, o, ids), [j.style, styles[j.style], j.camera, out, j.layers]);
+        const r = await page.evaluate(([s, st, cam, o, ids]) => window.shot(s, st, cam, o, ids), [j.sk, styles[j.sk], j.camera, out, j.layers]);
         fs.mkdirSync(path.dirname(j.file), { recursive: true });
         fs.writeFileSync(j.file, Buffer.from(r.image, 'base64'));
-        if (r.thumb) fs.writeFileSync(path.join(path.dirname(j.file), 'thumb.webp'), Buffer.from(r.thumb, 'base64'));
+        if (r.thumb) fs.writeFileSync(path.join(OUT, j.id, 'thumb.webp'), Buffer.from(r.thumb, 'base64'));
         if (r.errors.length) console.warn(`::warning::${j.key}: ${r.errors.slice(0, 3).join(' | ')}`);
         manifest[j.key] = { hash: j.hash, ...r.check };
       } catch (e) {
@@ -241,7 +275,7 @@ const limit = (guide.off_centre ?? 0.2) * Math.min(img.css_width, img.css_height
 const offCentre = [], snapped = [];
 for (const f of features) {
   f.views.forEach((v, i) => {
-    const c = manifest[`${f.id}/${i + 1}-${v.styles[0]}.webp`];
+    const c = manifest[`${f.id}/${version}/${i + 1}-${v.styles[0]}.webp`];
     if (!c?.off || Math.hypot(...c.off) <= limit) return;
     offCentre.push(`${f.id} view ${i + 1}: nearest drawn feature is ${c.off.join(', ')} px from the centre${c.outside ? ' (outside the image)' : ''}`);
     if (flag('--snap') && !Object.keys(v.cameras).some(s => v.cameras[s] !== v.cameras[v.styles[0]])) {
@@ -270,16 +304,26 @@ for (const f of features) {
   }
 }
 fs.writeFileSync(path.join(DATA, 'features.json'), JSON.stringify({
-  styles_version: version, tileserver: guide.tileserver, styles: guide.styles,
+  styles_version: version, versions, tileserver: guide.tileserver, styles: guide.styles,
   style_versions: history.versions, uncovered, untagged: analysis.untagged,
   features: features.map(f => {
     const names = f.resolved.entries.map(e => e.feature).filter(Boolean);
     const styleChanges = Object.entries(history.changes).filter(([, ch]) => names.some(n => ch[n])).map(([v]) => v);
+    const { byVersion, ...rest } = f;
+    // Each version the feature is in, newest first, with whether its layers draw it the
+    // same way as in the version before it.
+    const vs = f.versions.map((v, i) => {
+      const prev = f.versions[i + 1];
+      return {
+        version: v, entries: byVersion[v].entries, previous: prev ?? null,
+        same_as_previous: prev ? signature(v, byVersion[v]) === signature(prev, byVersion[prev]) : null,
+      };
+    });
     return {
-      ...f, style_changes: styleChanges,
+      ...rest, style_changes: styleChanges, versions: vs,
       images: viewImages(f).map(i => {
         const c = manifest[`${f.id}/${i.file}`] ?? {};
-        return { view: i.view, style: i.style, file: i.file, hash: i.camera.hash, drawn: c.count ?? null };
+        return { version: i.version, view: i.view, style: i.style, file: i.file, hash: i.camera.hash, drawn: c.count ?? null };
       }),
     };
   }),

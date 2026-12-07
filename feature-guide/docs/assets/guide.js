@@ -28,10 +28,57 @@ function rbtToc() {
     const words = filter.value.toLowerCase().split(/\s+/).filter(Boolean);
     rows.forEach(r => {
       const text = r.textContent.toLowerCase();
-      r.hidden = !words.every(w => text.includes(w));
+      r.classList.toggle("rbt-filtered", !words.every(w => text.includes(w)));
     });
   });
 }
 
-if (typeof document$ !== "undefined") document$.subscribe(rbtToc);
-else document.addEventListener("DOMContentLoaded", rbtToc);
+// The RBT version menu in the header. Pages hold every version's content in
+// .rbt-v[data-version] blocks; the menu shows the chosen version's and hides the
+// rest. The choice is kept for the next page. RBT_VERSIONS (newest first) is
+// written by tools/pages.py to assets/versions.js.
+const RBT_KEY = "rbt-version";
+function rbtChosen() {
+  const versions = window.RBT_VERSIONS ?? [];
+  let v = null;
+  try { v = localStorage.getItem(RBT_KEY); } catch (e) {}
+  return versions.includes(v) ? v : versions[0];
+}
+function rbtShow(v) {
+  document.documentElement.dataset.rbtVersion = v;
+  document.querySelectorAll(".rbt-v").forEach(el => { el.hidden = el.dataset.version !== v; });
+  // Feature table: rows of features not in this version are hidden, and zoom
+  // columns sort by this version's values.
+  document.querySelectorAll("table.rbt-toc tbody tr").forEach(tr => {
+    tr.classList.toggle("rbt-out", !(tr.dataset.versions ?? "").split(" ").includes(v));
+    tr.querySelectorAll("td[data-sorts]").forEach(td => {
+      td.dataset.sort = JSON.parse(td.dataset.sorts)[v] ?? "99";
+    });
+  });
+  document.querySelectorAll("select.rbt-version").forEach(s => { s.value = v; });
+}
+function rbtVersionMenu() {
+  const versions = window.RBT_VERSIONS ?? [];
+  const header = document.querySelector(".md-header__inner");
+  if (versions.length && header && !header.querySelector(".rbt-version")) {
+    const label = document.createElement("label");
+    label.className = "rbt-version-menu";
+    label.title = "RBT version shown on every page";
+    const select = document.createElement("select");
+    select.className = "rbt-version";
+    select.setAttribute("aria-label", "RBT version");
+    for (const v of versions) select.add(new Option(`RBT ${v}`, v));
+    select.addEventListener("change", () => {
+      try { localStorage.setItem(RBT_KEY, select.value); } catch (e) {}
+      rbtShow(select.value);
+    });
+    label.append(select);
+    const title = header.querySelector(".md-header__title");
+    title ? title.after(label) : header.append(label);
+  }
+  if (versions.length) rbtShow(rbtChosen());
+}
+
+function rbtPage() { rbtVersionMenu(); rbtToc(); }
+if (typeof document$ !== "undefined") document$.subscribe(rbtPage);
+else document.addEventListener("DOMContentLoaded", rbtPage);

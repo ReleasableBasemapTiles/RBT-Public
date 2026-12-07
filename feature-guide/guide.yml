@@ -5,6 +5,11 @@
 # repository. The release workflow overrides this with the version it publishes.
 styles_version: 2.1.0
 
+# Each page shows the feature in every style version in this repository from
+# first_version up to styles_version, as tabs. Earlier versions are drawn over
+# today's tiles, so they need the same tile schema (2.0.0 and later).
+first_version: 2.0.0
+
 # Tiles, glyphs and the viewer the "Open in viewer" links point at.
 tileserver: https://tileserver.releasablebasemaptiles.io
 

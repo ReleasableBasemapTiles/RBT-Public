@@ -40,14 +40,10 @@ theme:
   icon:
     repo: fontawesome/brands/github
 
-extra:
-  version:
-    provider: mike
-    default: latest
-
 extra_css:
   - assets/guide.css
 extra_javascript:
+  - assets/versions.js
   - assets/guide.js
 
 plugins:

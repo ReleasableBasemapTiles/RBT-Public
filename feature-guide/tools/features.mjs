@@ -29,12 +29,15 @@ export function parseCamera(at, tileserver) {
   return { zoom, lat, lon, bearing, pitch, hash: [zoom, lat, lon, ...(bearing || pitch ? [bearing] : []), ...(pitch ? [pitch] : [])].join('/') };
 }
 
-// The images one page needs: <view number>-<STYLE>.webp, plus a thumbnail from its first image.
+// The images one page needs: <version>/<view number>-<STYLE>.webp for each version the
+// feature is in (f.versions, newest first), plus a thumbnail from the newest version's first image.
 export function viewImages(f) {
   const out = [];
-  f.views.forEach((v, i) => v.styles.forEach(style => out.push({
-    view: i, style, camera: v.cameras[style], file: `${i + 1}-${style}.webp`, thumb: out.length === 0,
-  })));
+  for (const version of f.versions) {
+    f.views.forEach((v, i) => v.styles.forEach(style => out.push({
+      version, view: i, style, camera: v.cameras[style], file: `${version}/${i + 1}-${style}.webp`, thumb: out.length === 0,
+    })));
+  }
   return out;
 }
 
@@ -49,11 +52,15 @@ function pick(layers, patterns = []) {
 const zs = rs => rs.flatMap(([a, b]) => Array.from({ length: b - a + 1 }, (_, i) => a + i));
 
 // The style layers a page covers in each style, and what they add up to.
-export function resolveStyle(f, analysis, styleNames) {
+// With { older: true } (an earlier version than the one published), entries that match
+// nothing are not errors.
+export function resolveStyle(f, analysis, styleNames, opts = {}) {
   const errors = [];
   const entries = f.style.map(e => (typeof e === 'string' ? { feature: e } : e));
   const out = { entries: [], styles: {} };
   for (const e of entries) {
+    // An older version may not have the feature yet: the entry then simply matches nothing.
+    if (e.feature && !analysis.features[e.feature] && opts.older) continue;
     if (e.feature && !analysis.features[e.feature]) { errors.push(`style: no layers in the styles have feature:name "${e.feature}"`); continue; }
     const where = e.where ?? null;
     const sourceLayers = e.source_layer ? [].concat(e.source_layer) : null;
@@ -77,7 +84,7 @@ export function resolveStyle(f, analysis, styleNames) {
       const names = new Set(tags.flat());
       if (names.size === 1 && tags.every(fs => fs.length === 1)) row.codes = analysis.features[[...names][0]]?.codes ?? [];
     }
-    if (styleNames.every(sn => !row.styles[sn].layers.length)) errors.push(`style: ${e.feature ? `"${e.feature}" ` : ''}${JSON.stringify(e.layers ?? [])} matches no layers`);
+    if (styleNames.every(sn => !row.styles[sn].layers.length) && !opts.older) errors.push(`style: ${e.feature ? `"${e.feature}" ` : ''}${JSON.stringify(e.layers ?? [])} matches no layers`);
     out.entries.push(row);
   }
   for (const sn of styleNames) out.styles[sn] = [...new Set(out.entries.flatMap(r => r.styles[sn].layers.map(l => l.id)))];

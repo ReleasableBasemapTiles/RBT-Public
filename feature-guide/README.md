@@ -49,11 +49,23 @@ for the feature, and the "Style layers" table are all read from
 fails on a `style` entry that matches no layers, and notes pages whose layers changed in a
 version not listed under `revised`.
 
+## Versions
+
+The **RBT version** menu in the site's header shows every page as one release of the
+styles draws it. It lists each style version in this repository from `first_version` (in
+`guide.yml`) up to the version being built, newest first, and the choice is kept from page
+to page. Each page holds every version's Visibility Range table and examples; the menu
+shows one. A version says whether the feature's layers changed from the version before
+it, worked out from the styles. A feature is in a version from its `since` until its
+`removed`, and only where that version's styles draw it.
+
+Older versions are drawn over today's tiles, so `first_version` cannot be earlier than the
+current tile schema (2.0.0).
+
 ## Images
 
-`tools/render.mjs` draws each view with MapLibre GL JS in headless Chromium, using the
-style and sprites from `RBT_<x>_<y>_<z>/style/` (version from `guide.yml`, or the release
-being published) and tiles and fonts from the public tileserver. Size, crop and compression
+`tools/render.mjs` draws each view with MapLibre GL JS in headless Chromium, once per
+version, using the style and sprites from that version's `RBT_<x>_<y>_<z>/style/` and tiles and fonts from the public tileserver. Size, crop and compression
 are set in `guide.yml`. Images are built in CI and are not committed.
 
 While drawing, it checks which of the page's layers drew anything: a style that draws none
