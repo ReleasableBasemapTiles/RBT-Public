@@ -16,8 +16,6 @@
   cursor: pointer;
 }
 .rbt-version-menu select option { color: initial; }
-.rbt-badges .rbt-badge, .rbt-badges .rbt-chip { vertical-align: middle; }
-.rbt-badge.rbt-code { font-family: var(--md-code-font-family); background: var(--md-default-fg-color); color: var(--md-default-bg-color); }
 .rbt-filtered, .rbt-out { display: none; }
 
 /* Example images: one full-width image per style tab. */

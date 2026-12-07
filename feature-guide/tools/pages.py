@@ -172,14 +172,10 @@ def _feature_page(f: dict, data: dict) -> str:
     mine = {v["version"]: v for v in f["versions"]}
     out = [f"# {_esc(f['name'])}", ""]
 
-    codes = sorted({c for e in f["resolved"]["entries"] for c in e["codes"] if c not in ("N/A", "No Code")})
-    products = [p for p in ["GNC", "JNC", "ONC", "TPC", "JOG", "TM"] if any(p in d["products"] for d in f["dps"])]
-    badges = [f'<span class="rbt-badge rbt-code" title="FCODE">{_esc(c)}</span>' for c in codes]
-    badges += [f'<span class="rbt-badge">Since v{f["since"]}</span>']
+    badges = [f'<span class="rbt-badge">Since v{f["since"]}</span>']
     badges += [f'<span class="rbt-badge rbt-revised">Revised v{v}</span>' for v in sorted(f["revised"], key=_version_key)]
     if f["removed"]:
         badges.append(f'<span class="rbt-badge rbt-removed">Removed v{f["removed"]}</span>')
-    badges += [f'<span class="rbt-chip">{p}</span>' for p in products]
     out += ['<p class="rbt-badges">' + " ".join(badges) + "</p>", ""]
 
     if f["resolved"]["entries"]:
