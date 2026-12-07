@@ -77,6 +77,7 @@ nav:
       - "Administrative Subdivision": features/administrative-subdivision.md
       - "Apron / Taxiway": features/apron-taxiway.md
       - "Bare Rock": features/bare-rock.md
+      - "Bathymetry": features/bathymetry.md
       - "Bridge": features/bridge.md
       - "Building": features/building.md
       - "Built Up Area": features/built-up-area.md
@@ -109,6 +110,7 @@ nav:
       - "Island": features/island.md
       - "Land Aerodrome (Not Intact)": features/land-aerodrome-not-intact.md
       - "Land Aerodrome / Runway": features/land-aerodrome-runway.md
+      - "Land Cover (Small Scale)": features/land-cover-small-scale.md
       - "Lighthouse / Communications Tower": features/lighthouse-communications-tower.md
       - "Lock": features/lock.md
       - "Marsh / Bog": features/marsh-bog.md
