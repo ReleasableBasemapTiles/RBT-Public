@@ -7,10 +7,12 @@ style:
 dps:
   - { products: ["JOG"], feature: "Built Up Area", attributes: "intact", geometry: "surface" }
 views:
-  - caption: "Small scale (ZL 6)"
-    at: "5.8/40.336/-75.485"
+  - caption: "Medium scale (ZL 9)"
+    at: "9/38.8737/-77.1805"
   - caption: "Large scale (ZL 11)"
     at: "11/38.8737/-77.1805"
 ---
 
-Modified from DPS – The TPC DPS identifies built up area with a bright yellow highlighting while the JOG and TM DPSs use a faded brick red highlighting. Beginning at ZL10 the RBT transitions colors from yellow to faded brick red so that by ZL11 the JOG DPS standard for built up areas is being followed.
+Built-up areas follow the JOG and TM DPSs: a faded brick red highlighting at every zoom level. The TPC DPS uses bright yellow highlighting instead.
+
+**RBT 2.0.0:** Built-up areas were yellow up to ZL 10, changing to faded brick red by ZL 11.
