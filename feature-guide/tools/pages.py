@@ -209,27 +209,24 @@ def _feature_page(f: dict, data: dict) -> str:
             if v not in mine:
                 out += _vblock(v, newest, [_absent(f, v)])
                 continue
-            cards = ['<div class="rbt-grid" markdown>', ""]
+            tabs = []
             for style in view["styles"]:
                 im = images[(v, i)][style]
                 name = STYLE_NAMES.get(style, style)
                 url = f"{ts}/styles/RBT-{style}/?vector#{im['hash']}"
                 alt = f"{f['name']}, {view['caption']}, {name} style, RBT {v}"
-                missing = '<br><span class="rbt-missing">Not shown in this style</span>' if im["drawn"] == 0 else ""
-                title = "Open in the viewer" if v == data["styles_version"] else "Open this place in the viewer (current styles)"
-                cards += [
-                    '<figure class="rbt-card" markdown>',
+                note = '<span class="rbt-missing">Not shown in this style</span> · ' if im["drawn"] == 0 else ""
+                link = "Open in viewer" if v == data["styles_version"] else "Open this place in the viewer (current styles)"
+                tabs += [
+                    f'=== "{name}"',
                     "",
-                    f"![{_esc(alt)}](../maps/{f['id']}/{im['file']}){{ .rbt-map loading=lazy width=960 height=600 }}",
+                    f"    ![{_esc(alt)}](../maps/{f['id']}/{im['file']}){{ .rbt-map loading=lazy width=960 height=600 }}",
                     "",
-                    f'<figcaption><strong>{name}</strong>{missing}<br>'
-                    f'<a href="{url}" target="_blank" rel="noopener" title="{title}">#{im["hash"]}</a></figcaption>',
-                    "",
-                    "</figure>",
+                    f'    <p class="rbt-caption">{note}<a href="{url}" target="_blank" rel="noopener">{link}</a>'
+                    f' <code>{im["hash"]}</code></p>',
                     "",
                 ]
-            cards += ["</div>"]
-            out += _vblock(v, newest, cards)
+            out += _vblock(v, newest, tabs)
     out += _layers(f, styles)
     out += ['<p class="rbt-back" markdown>[← All features](index.md)</p>', ""]
     return "\n".join(out)
