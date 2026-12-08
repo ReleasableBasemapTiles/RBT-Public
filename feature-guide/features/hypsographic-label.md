@@ -7,5 +7,5 @@ dps:
   - { products: ["GNC", "JNC"], document: "NGA.SIG.0042_1.0_JNCGNC" }
 views:
   - caption: "Hypsographic Label"
-    at: "5/39.5/-107"
+    at: "5.5/38.5/-120.2"
 ---
