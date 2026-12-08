@@ -2,7 +2,8 @@
 name: "Administrative Boundary"
 since: "1.0.0"
 style:
-  - "Administrative Boundary"
+  # The country and state names tagged with this feature are not boundary labels.
+  - { feature: "Administrative Boundary", layers: ["!*label*"] }
 dps:
   - { products: ["ONC", "TPC", "JOG", "TM"], feature: "Administrative Boundary", attributes: "international", geometry: "curve" }
 views:

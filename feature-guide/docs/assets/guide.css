@@ -1,7 +1,6 @@
 /* Per-version content and the RBT version menu in the header. */
 .rbt-v[hidden] { display: none !important; }
 .md-typeset .rbt-vnote { margin: 0 0 0.6rem; font-size: 0.7rem; color: var(--md-default-fg-color--light); }
-.md-typeset .rbt-vnote.rbt-changed { color: var(--md-default-fg-color); font-weight: 600; }
 .md-typeset .rbt-vnote.rbt-absent { font-size: 0.75rem; font-style: italic; }
 .rbt-version-menu { margin: 0 0.4rem; flex-shrink: 0; }
 .rbt-version-menu select {

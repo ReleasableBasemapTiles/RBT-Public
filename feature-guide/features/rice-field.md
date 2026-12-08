@@ -2,7 +2,7 @@
 name: "Rice Field"
 since: "1.0.0"
 style:
-  - "Rice Field"
+  - { feature: "Rice Field", where: { subclass: [rice, paddy] } }
 dps:
   - { products: ["ONC", "TPC", "JOG", "TM"], feature: "Rice Field", attributes: "all", geometry: "surface" }
 views:

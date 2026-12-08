@@ -2,7 +2,7 @@
 name: "Thicket / Brush / Scrub"
 since: "1.1.0"
 style:
-  - "Brush"
+  - { feature: "Brush", where: { subclass: [scrub, heath, fell] } }
 dps:
   - { products: ["TM"], feature: "Thicket", attributes: "all", geometry: "surface" }
 views:

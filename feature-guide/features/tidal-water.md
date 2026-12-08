@@ -2,7 +2,7 @@
 name: "Tidal Water"
 since: "1.1.0"
 style:
-  - "Tidal Water"
+  - { feature: "Tidal Water", where: { subclass: [tidalflat] } }
 dps:
   - { products: ["TM"], feature: "Tidal Water", attributes: "all", geometry: "surface" }
 views:

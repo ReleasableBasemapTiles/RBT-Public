@@ -2,7 +2,7 @@
 name: "Grassland"
 since: "1.0.0"
 style:
-  - "Grassland"
+  - { feature: "Grassland", where: { subclass: [grassland, meadow, grass] } }
 dps:
   - { products: ["JOG", "TM"], feature: "Grassland", attributes: "tropical", geometry: "surface" }
 views:

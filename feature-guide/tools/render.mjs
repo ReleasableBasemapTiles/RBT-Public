@@ -23,7 +23,7 @@ import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import YAML from 'yaml';
 import { loadFeatures, resolveStyle, viewImages } from './features.mjs';
-import { analyse, changesByVersion, styleVersions } from './style.mjs';
+import { analyse, changesByVersion, setDataFrom, setDataZooms, styleVersions } from './style.mjs';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const REPO = path.dirname(ROOT);
@@ -46,6 +46,30 @@ const cmpV = (a, b) => { const x = vkey(a), y = vkey(b); for (let i = 0; i < 3; 
 const versions = styleVersions(REPO)
   .filter(v => cmpV(v, version) <= 0 && (!guide.first_version || cmpV(v, guide.first_version) >= 0))
   .sort((a, b) => cmpV(b, a));
+// The zoom levels the tiles carry each source layer at, so a layer is not counted as
+// drawing where there is no data (e.g. a layer with no minzoom over data from ZL 3).
+// Older versions are drawn over today's tiles, so one set serves every version.
+{
+  const tileserver = guide.tileserver.replace(/\/$/, '');
+  const ids = new Set();
+  for (const sn of guide.styles) {
+    const s = JSON.parse(fs.readFileSync(path.join(STYLE_DIR, `RBT-${sn}`, 'style.json'), 'utf8'));
+    for (const [id, src] of Object.entries(s.sources)) if (src.type === 'vector' && /^mbtiles:/.test(src.url ?? '')) ids.add(id);
+  }
+  const dataZooms = {};
+  for (const id of ids) {
+    try {
+      const res = await fetch(`${tileserver}/data/${id}.json`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const tj = await res.json();
+      dataZooms[id] = Object.fromEntries((tj.vector_layers ?? []).map(l => [l.id, [l.minzoom ?? tj.minzoom ?? 0, (l.maxzoom ?? tj.maxzoom) < tj.maxzoom ? l.maxzoom : null]]));
+    } catch (e) {
+      console.warn(`::warning::could not read the zoom levels of source "${id}" from the tileserver (${e.message}): zoom ranges follow the styles alone`);
+    }
+  }
+  setDataZooms(dataZooms);
+  setDataFrom(guide.data_from);
+}
 const analyses = Object.fromEntries(versions.map(v => [v, analyse(REPO, v, guide.styles)]));
 const analysis = analyses[version];
 

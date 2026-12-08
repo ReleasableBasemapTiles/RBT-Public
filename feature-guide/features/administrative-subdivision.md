@@ -2,7 +2,8 @@
 name: "Administrative Subdivision"
 since: "1.0.0"
 style:
-  - "Administrative Subdivision"
+  # The state and province names tagged with this feature are not boundary labels.
+  - { feature: "Administrative Subdivision", layers: ["!*label*"] }
 dps:
   - { products: ["ONC", "TPC", "JOG", "TM"], feature: "Administrative Subdivision", attributes: "first-order", geometry: "curve" }
   - { products: ["ONC", "TPC", "JOG", "TM"], feature: "Administrative Subdivision", attributes: "second-order", geometry: "curve" }

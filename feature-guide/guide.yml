@@ -20,6 +20,17 @@ styles: [TOPO, DARK, OVERLAY]
 # other style feature that no page covers.
 ignore_features: ["Ocean", "Shoreline Construction", "Road Route Marker"]
 
+# Zoom levels some classes start at in the tiles, below the source layer's own
+# minzoom (which the tileserver reports). A page whose style entry picks these
+# classes with "where" is not shown as drawn before them. From the tile schema
+# (rbt-schema carto_sql/009_land_cover.sql): "*" is every other class.
+data_from:
+  landcover_polygon:
+    subclass:
+      4: [bare_rock, beach, dune, dune_system, glacier, sand, scree, shingle, shoal]
+      6: [bog, fen, mangrove, marsh, reedbed, salt_flat, saltmarsh, string_bog, swamp, tidalflat, unknown_wetland, wet_meadow]
+      7: "*"
+
 image:
   # Map window in CSS pixels: smaller is closer in (the feature fills more of the
   # image). Rendered at `scale` for sharp labels, then saved

@@ -12,4 +12,4 @@ views:
     at: "8.39/32.147/-115.557/65.6"
 ---
 
-
+Intermittent waterbodies: ZL 8 (1:1,733,375) and above. Perennial waterbodies: all zoom levels.

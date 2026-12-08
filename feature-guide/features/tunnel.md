@@ -3,7 +3,7 @@ name: "Tunnel"
 since: "1.0.0"
 style:
   - { feature: "Tunnel", layers: ["!tunnel--trail"] }
-  - { feature: "Road", layers: ["road--major--label", "road--minor--label"], where: { brunnel: "tunnel" } }
+  - { feature: "Road", layers: ["road--major--label", "road--minor--label"], where: { brunnel: "tunnel" }, as: "Tunnel" }
 dps:
   - { products: ["ONC", "TPC"], feature: "Tunnel", attributes: "railway, road, other", geometry: "curve" }
   - { products: ["JOG", "TM"], feature: "Tunnel", attributes: "road, road and railway, taxiway", geometry: "curve" }
@@ -15,4 +15,4 @@ views:
     at: "15/36.951264/-76.406715/-109.6"
 ---
 
-Modified from DPS – Tunnels have no ‘wings’ on either end. VTIS Volume 3 provides additional information on the modification of the tunnel feature graphic for digital portrayal.
+Modified from DPS – Tunnels have no ‘wings’ on either end. BTIS Volume 3 provides additional information on the modification of the tunnel feature graphic for digital portrayal.

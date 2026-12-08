@@ -13,11 +13,9 @@ dps:
   - { products: ["TM"], feature: "Runway", attributes: "intact", geometry: "surface" }
 views:
   - caption: "Point (ZL 10)"
-    at: "10/38.8901/-77.4439/104.6"
+    at: "10/38.9715/-77.4558"
   - caption: "Surface with runways (ZL 11)"
-    at: "11/38.914306/-77.446728/104.6"
+    at: "11/38.9531/-77.4565"
   - caption: "Surface with runways (ZL 12)"
-    at: "12/38.921593/-77.48912/104.6"
+    at: "12/38.9475/-77.46"
 ---
-
-(Runway) known (point); Land Aerodrome runway pattern unknown (point); Runway major (curve)

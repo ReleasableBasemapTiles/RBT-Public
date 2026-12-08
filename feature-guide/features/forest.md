@@ -2,7 +2,7 @@
 name: "Forest"
 since: "1.0.0"
 style:
-  - "Forest"
+  - { feature: "Forest", where: { subclass: [forest, wood, trees] } }
 dps:
   - { products: ["JOG"], feature: "Forest", attributes: "dense", geometry: "surface" }
   - { products: ["TM"], feature: "Forest", attributes: "unknown / deciduous / evergreen / mixed", geometry: "surface" }

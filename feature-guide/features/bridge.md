@@ -3,7 +3,7 @@ name: "Bridge"
 since: "1.0.0"
 style:
   - { feature: "Bridge", layers: ["!*notIntact*", "!*trail*"] }
-  - { feature: "Road", layers: ["road--major--label", "road--minor--label"], where: { brunnel: "bridge" } }
+  - { feature: "Road", layers: ["road--major--label", "road--minor--label"], where: { brunnel: "bridge" }, as: "Bridge" }
 dps:
   - { products: ["ONC", "TPC"], feature: "Bridge", attributes: "All", geometry: "curve" }
   - { products: ["JOG", "TM"], feature: "Bridge", attributes: "fixed / non-pedestrian", geometry: "curve" }
@@ -20,4 +20,4 @@ views:
     at: "12.33/36.98358/-76.48638/-41.6"
 ---
 
-Modified from DPS – VTIS Volumes 3, 4, and 5 provide additional information on the modification of the bridge feature graphic for digital portrayal.
+Modified from DPS – BTIS Volumes 3, 4, and 5 provide additional information on the modification of the bridge feature graphic for digital portrayal.

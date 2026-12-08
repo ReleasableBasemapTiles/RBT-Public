@@ -31,10 +31,12 @@ export function parseCamera(at, tileserver) {
 
 // The images one page needs: <version>/<view number>-<STYLE>.webp for each version the
 // feature is in (f.versions, newest first), plus a thumbnail from the newest version's first image.
+// A style with no layers for the feature in that version gets no image (and no tab).
 export function viewImages(f) {
   const out = [];
   for (const version of f.versions) {
-    f.views.forEach((v, i) => v.styles.forEach(style => out.push({
+    const inStyle = style => (f.byVersion?.[version]?.styles?.[style]?.length ?? 1) > 0;
+    f.views.forEach((v, i) => v.styles.filter(inStyle).forEach(style => out.push({
       version, view: i, style, camera: v.cameras[style], file: `${version}/${i + 1}-${style}.webp`, thumb: out.length === 0,
     })));
   }
@@ -62,9 +64,10 @@ export function resolveStyle(f, analysis, styleNames, opts = {}) {
     // An older version may not have the feature yet: the entry then simply matches nothing.
     if (e.feature && !analysis.features[e.feature] && opts.older) continue;
     if (e.feature && !analysis.features[e.feature]) { errors.push(`style: no layers in the styles have feature:name "${e.feature}"`); continue; }
+    if (e.as && !analysis.features[e.as] && !opts.older) errors.push(`style: as: no layers in the styles have feature:name "${e.as}"`);
     const where = e.where ?? null;
     const sourceLayers = e.source_layer ? [].concat(e.source_layer) : null;
-    const row = { feature: e.feature ?? null, codes: e.feature ? analysis.features[e.feature].codes : [], layers: e.layers ?? [], source_layer: sourceLayers, where, styles: {} };
+    const row = { feature: e.feature ?? null, as: e.as ?? null, codes: e.feature ? analysis.features[e.feature].codes : [], layers: e.layers ?? [], source_layer: sourceLayers, where, styles: {} };
     // Every combination of the "where" values, e.g. { subclass: [shingle, shoal] } → two.
     const combos = Object.entries(where ?? {}).reduce((acc, [k, v]) => acc.flatMap(c => [].concat(v).map(x => ({ ...c, [k]: x }))), [{}]);
     for (const sn of styleNames) {
@@ -79,7 +82,10 @@ export function resolveStyle(f, analysis, styleNames, opts = {}) {
     // Picked by layer name alone: if every tagged layer it picks (in any style) is tagged as
     // the same one feature, use that feature's FCODE, e.g. a feature tagged in one style
     // only. Not for attribute picks, which take part of a layer shared by other features.
-    if (!e.feature && !where) {
+    // Shown as another feature ("as"): e.g. road labels on bridges belong on the Bridge page
+    // under Bridge's name and FCODE, not Road's.
+    if (e.as) row.codes = analysis.features[e.as]?.codes ?? [];
+    else if (!e.feature && !where) {
       const tags = styleNames.flatMap(sn => row.styles[sn].layers.map(l => l.features)).filter(fs => fs.length);
       const names = new Set(tags.flat());
       if (names.size === 1 && tags.every(fs => fs.length === 1)) row.codes = analysis.features[[...names][0]]?.codes ?? [];
@@ -113,10 +119,11 @@ export function loadFeatures(dir, guide) {
     if (!Array.isArray(d.style)) err('style must be a list (use [] if the styles do not tag this feature yet)');
     for (const e of d.style ?? []) {
       const ok = typeof e === 'string' || (e && typeof e === 'object' && (e.feature || e.layers || e.source_layer) &&
-        Object.keys(e).every(k => ['feature', 'layers', 'source_layer', 'where'].includes(k)) &&
+        Object.keys(e).every(k => ['feature', 'layers', 'source_layer', 'where', 'as'].includes(k)) &&
+        (e.as === undefined || typeof e.as === 'string') &&
         (e.layers === undefined || (Array.isArray(e.layers) && e.layers.every(x => typeof x === 'string'))) &&
         (e.where === undefined || (typeof e.where === 'object' && !Array.isArray(e.where))));
-      if (!ok) err(`style: ${JSON.stringify(e)} should be a feature name, or { feature, layers: ["pattern", "!pattern"], source_layer, where: { attribute: value or [values] } }`);
+      if (!ok) err(`style: ${JSON.stringify(e)} should be a feature name, or { feature, layers: ["pattern", "!pattern"], source_layer, where: { attribute: value or [values] }, as: "feature shown as" }`);
     }
     for (const p of d.dps ?? []) {
       for (const k of Object.keys(p ?? {})) if (!DPS_KEYS.includes(k)) err(`dps: unknown field "${k}" (allowed: ${DPS_KEYS.join(', ')})`);

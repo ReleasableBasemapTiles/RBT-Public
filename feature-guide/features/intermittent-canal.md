@@ -8,7 +8,6 @@ dps:
 views:
   - caption: "Intermittent Canal"
     at: "17.91/38.992819/-77.251423/54.3"
-    styles: ["DARK"]
 ---
 
 

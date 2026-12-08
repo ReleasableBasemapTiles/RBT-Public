@@ -8,7 +8,7 @@ dps:
   - { products: ["JOG", "TM"], feature: "Cemetery", attributes: "{other, Buddhism, Christian, Islam, Judaism, Shinto}", geometry: ["point", "surface"] }
 views:
   - caption: "Cemetery"
-    at: "14.15/37.02614/-76.34594"
+    at: "14.34/37.02614/-76.34594"
 ---
 
 **Visibility by size:**

@@ -17,6 +17,7 @@ import html
 import shutil
 import sys
 import json
+import re
 from collections import defaultdict
 from pathlib import Path
 
@@ -26,6 +27,18 @@ KIND_NAMES = {"drawn": "Drawn", "icons": "Icon", "labels": "Label"}
 MAX_Z = 22
 # Map scale at zoom level z, as the RBT feature slides give it (1:443,744,128 at z0).
 SCALE = {z: 443_744_128 // 2**z for z in range(MAX_Z + 1)}
+
+
+# "(Not Intact)" and "(Closed)" pages sort straight after their intact counterpart:
+# "Land Aerodrome (Not Intact)" after "Land Aerodrome / Runway", "Railway / Sidetrack
+# (Not Intact)" after "Railway Sidetrack".
+NOT_INTACT = re.compile(r"\s*\((not intact|closed)\)\s*$", re.I)
+
+
+def _name_key(name: str) -> str:
+    base = NOT_INTACT.sub("", name)
+    key = re.sub(r"\s*/\s*", " ", base.lower())
+    return key + ("\uffff" if base != name else "")
 
 
 def _version_key(v: str) -> tuple[int, ...]:
@@ -63,7 +76,8 @@ def _glance(f: dict, entries: list[dict], styles: list[str]) -> list[str]:
     out = [head, "|---" * (len(styles) + 1) + "|"]
     for e in entries:
         # Entries chosen by layer or attribute alone have no feature name: use the page's.
-        title = _esc(e["feature"] or f["name"])
+        # "as": shown as another feature, e.g. road labels on bridges as Bridge.
+        title = _esc(e.get("as") or e["feature"] or f["name"])
         codes = ", ".join(c for c in e["codes"] if c not in ("N/A", "No Code"))
         where = " · ".join(f"{k} = {' / '.join(map(str, v if isinstance(v, list) else [v]))}"
                            for k, v in (e.get("where") or {}).items())
@@ -75,11 +89,9 @@ def _glance(f: dict, entries: list[dict], styles: list[str]) -> list[str]:
                      + f" · {KIND_NAMES[kind].lower()}")
             vals = []
             for s in styles:
-                st = e["styles"][s]
-                if not st["layers"]:
-                    vals.append('<span class="rbt-missing">Not in this style</span>')
-                else:
-                    vals.append(zoom_text(st[kind]) or "—")
+                # No layers in this style, or layers that draw none of this kind (e.g. no label).
+                text = zoom_text(e["styles"][s][kind])
+                vals.append(text or '<span class="rbt-missing">Not in this style</span>')
             out.append(f"| {label} | " + " | ".join(vals) + " |")
     return out + [""]
 
@@ -91,12 +103,18 @@ def _vblock(version: str, newest: str, lines: list[str]) -> list[str]:
     return [f'<div class="rbt-v" data-version="{version}"{hidden} markdown>', ""] + lines + ["", "</div>", ""]
 
 
-def _change_note(v: dict) -> str:
-    if v["previous"] is None:
-        return ""
-    if v["same_as_previous"]:
-        return f'<p class="rbt-vnote">Drawn the same way as in RBT {v["previous"]}.</p>'
-    return f'<p class="rbt-vnote rbt-changed">Changed from RBT {v["previous"]}.</p>'
+# Added to the Notes of every page drawn from the land-cover layers: how the tiles
+# generalize land cover, which holds whatever filters each style applies.
+LANDCOVER_SOURCES = {"landcover_polygon", "landcover_label"}
+LANDCOVER_NOTE = (
+    "**Land cover generalization:** Small areas are omitted or merged into adjacent areas at lower zoom levels. "
+    "Areas and their labels are shown once they are large enough for the zoom level."
+)
+
+
+def _is_landcover(f: dict) -> bool:
+    return any(layer["source_layer"] in LANDCOVER_SOURCES
+               for e in f["resolved"]["entries"] for st in e["styles"].values() for layer in st["layers"])
 
 
 def _absent(f: dict, version: str) -> str:
@@ -182,7 +200,7 @@ def _feature_page(f: dict, data: dict) -> str:
         out += ["## Visibility Range", ""]
         for v in all_versions:
             if v in mine:
-                out += _vblock(v, newest, [_change_note(mine[v]), ""] + _glance(f, mine[v]["entries"], styles))
+                out += _vblock(v, newest, _glance(f, mine[v]["entries"], styles))
             else:
                 out += _vblock(v, newest, [_absent(f, v)])
     else:
@@ -190,8 +208,13 @@ def _feature_page(f: dict, data: dict) -> str:
                 "    No layer in the RBT styles is tagged with this feature yet, so its zoom levels cannot be shown.", ""]
     if f["dps"]:
         out += ["## DPS Alignment", ""] + _dps(f)
-    if f["notes"]:
-        out += ["## Notes", "", f["notes"], ""]
+    landcover = _is_landcover(f)
+    if f["notes"] or landcover:
+        out += ["## Notes", ""]
+        if f["notes"]:
+            out += [f["notes"], ""]
+        if landcover:
+            out += [LANDCOVER_NOTE, ""]
     if f["changes"]:
         out += ["## Changes", ""] + [f"- **v{c['version']}**: {c['note']}" for c in f["changes"]] + [""]
 
@@ -206,19 +229,20 @@ def _feature_page(f: dict, data: dict) -> str:
                 out += _vblock(v, newest, [_absent(f, v)])
                 continue
             tabs = []
-            for style in view["styles"]:
+            # Only the styles that draw the feature: a style without its layers has no image.
+            for style in [s for s in view["styles"] if s in images[(v, i)]]:
                 im = images[(v, i)][style]
                 name = STYLE_NAMES.get(style, style)
                 url = f"{ts}/styles/RBT-{style}/?vector#{im['hash']}"
                 alt = f"{f['name']}, {view['caption']}, {name} style, RBT {v}"
                 note = '<span class="rbt-missing">Not shown in this style</span> · ' if im["drawn"] == 0 else ""
-                link = "Open in viewer" if v == data["styles_version"] else "Open this place in the viewer (current styles)"
+                # The viewer serves the latest styles, which may be ahead of the newest version here.
                 tabs += [
                     f'=== "{name}"',
                     "",
                     f"    ![{_esc(alt)}](../maps/{f['id']}/{im['file']}){{ .rbt-map loading=lazy width=960 height=600 }}",
                     "",
-                    f'    <p class="rbt-caption">{note}<a href="{url}" target="_blank" rel="noopener">{link}</a>'
+                    f'    <p class="rbt-caption">{note}<a href="{url}" target="_blank" rel="noopener">Open in viewer</a> (latest styles)'
                     f' <code>{im["hash"]}</code></p>',
                     "",
                 ]
@@ -244,7 +268,7 @@ def _index_page(features: list[dict], data: dict) -> str:
         "<th>Since</th><th>DPS</th></tr></thead>",
         "<tbody>",
     ]
-    for f in features:
+    for rank, f in enumerate(features):
         thumb = f"../maps/{f['id']}/thumb.webp"
         codes = sorted({c for e in f["resolved"]["entries"] for c in e["codes"] if c not in ("N/A", "No Code")})
         def first(entries: list[dict], kinds: tuple[str, ...]) -> int | None:
@@ -266,7 +290,7 @@ def _index_page(features: list[dict], data: dict) -> str:
         present = " ".join(v["version"] for v in f["versions"])
         out.append(
             f'<tr{cls} data-versions="{present}"><td><a href="{f["id"]}/"><img class="thumb" src="{thumb}" alt="" width="96" height="60" loading="lazy"></a></td>'
-            f'<td><a href="{f["id"]}/">{_esc(f["name"])}</a></td><td>{_esc(", ".join(codes))}</td>'
+            f'<td data-sort="{rank:04d}"><a href="{f["id"]}/">{_esc(f["name"])}</a></td><td>{_esc(", ".join(codes))}</td>'
             f"{cell(('drawn', 'icons'))}{cell(('labels',))}<td>{_esc(f['since'])}</td><td>{_esc(' '.join(products))}</td></tr>"
         )
     out += ["</tbody>", "</table>", ""]
@@ -314,7 +338,7 @@ def main() -> None:
     if not path.exists():
         sys.exit(f"{path} is missing: run `npm run render` first")
     data = json.loads(path.read_text(encoding="utf-8"))
-    features = sorted(data["features"], key=lambda f: f["name"].lower())
+    features = sorted(data["features"], key=lambda f: _name_key(f["name"]))
     out = docs / "features"
     shutil.rmtree(out, ignore_errors=True)
     out.mkdir()

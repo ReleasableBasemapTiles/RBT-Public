@@ -2,7 +2,7 @@
 name: "Swamp"
 since: "1.0.0"
 style:
-  - "Swamp"
+  - { feature: "Swamp", where: { subclass: [swamp, mangrove] } }
 dps:
   - { products: ["ONC", "TPC", "JOG", "TM"], feature: "Swamp", attributes: "other / mangrove", geometry: "surface" }
 views:

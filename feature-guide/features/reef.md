@@ -10,6 +10,6 @@ views:
     at: "13.5/20.88737/-79.06844/32"
 ---
 
-**Visibility by size:**
+**Visibility by size (Dark and Overlay styles):**
 
-- Size dependent: ≥ 6,250,000 m² = ZL11, ≥ 1,562,500 m² = ZL12, ≥ 390,625 m² = ZL13, ≥ 97,656 m² = ZL14, ≥ 24,414 m² = ZL15, ≥ 6,104 m² = ZL16, ≥ 1,526 m² = ZL17, ≥ 0 m² = ZL18
+- Labels are size dependent: ≥ 6,250,000 m² = ZL11, ≥ 1,562,500 m² = ZL12, ≥ 390,625 m² = ZL13, ≥ 97,656 m² = ZL14, ≥ 24,414 m² = ZL15, ≥ 6,104 m² = ZL16, ≥ 1,526 m² = ZL17, ≥ 0 m² = ZL18

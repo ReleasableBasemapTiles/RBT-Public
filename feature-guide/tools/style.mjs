@@ -95,11 +95,38 @@ export function zoomsOf(l, known = {}) {
   KNOWN = known;
   try { return zoomsOf_(l); } finally { KNOWN = {}; }
 }
+
+// The zoom levels the tiles carry each source layer at, from the tileserver's TileJSON:
+// { source: { layer: [min, max] } }, max null when the layer is in the source's deepest
+// tiles (they are overzoomed, so it draws at every zoom above). A layer is not drawn
+// where its data is not in the tiles.
+let DATA_ZOOMS = {};
+export function setDataZooms(z) { DATA_ZOOMS = z ?? {}; }
+
+// Classes that start later than their source layer (guide.yml's data_from):
+// { source layer: { attribute: { zoom: [values] or "*" } } }. Applies when the
+// attribute's value is known, i.e. a page picks the class with "where".
+let DATA_FROM = {};
+export function setDataFrom(d) { DATA_FROM = d ?? {}; }
+function classStart(l) {
+  let start = 0;
+  for (const [attr, groups] of Object.entries(DATA_FROM[l['source-layer']] ?? {})) {
+    if (!(attr in KNOWN)) continue;
+    const entries = Object.entries(groups).map(([z, v]) => [Number(z), v]);
+    const hit = entries.find(([, v]) => Array.isArray(v) && v.includes(KNOWN[attr])) ?? entries.find(([, v]) => v === '*');
+    if (hit) start = Math.max(start, hit[0]);
+  }
+  return start;
+}
+
 function zoomsOf_(l) {
   if (l.layout?.visibility === 'none') return [];
   const out = [];
+  const [dmin, dmax] = DATA_ZOOMS[l.source]?.[l['source-layer']] ?? [0, null];
+  const cmin = classStart(l);
   for (let z = 0; z <= MAX_Z; z++) {
     if (z < (l.minzoom ?? 0) || z >= (l.maxzoom ?? 24)) continue;
+    if (z < dmin || z < cmin || (dmax !== null && z > dmax)) continue;
     if (l.filter !== undefined && ev(l.filter, z + 0.001) === false) continue;
     const ops = (OPACITY[l.type] ?? []).map(p => l.paint?.[p]).filter(v => v !== undefined).map(v => ev(v, z + 0.001));
     if (ops.length && ops.every(o => o === 0)) continue;

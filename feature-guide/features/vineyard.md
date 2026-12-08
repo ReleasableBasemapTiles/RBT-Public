@@ -2,7 +2,7 @@
 name: "Vineyard"
 since: "1.1.0"
 style:
-  - "Vineyard"
+  - { feature: "Vineyard", where: { subclass: [vineyard] } }
 dps:
   - { products: ["JOG", "TM"], feature: "Vineyard", attributes: "all", geometry: "surface" }
 views:

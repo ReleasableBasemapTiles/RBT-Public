@@ -11,8 +11,6 @@ views:
     at: "10.05/61.7513/-143.6426"
 ---
 
-FCODE – Elevation Contour land intermediate (curve); Elevation Contour snow ice index (curve); Elevation Contour snow ice intermediate (curve)
-
 **Contour intervals:**
 
 - ZL 9–10: 200 m

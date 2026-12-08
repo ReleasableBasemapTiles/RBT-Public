@@ -80,8 +80,9 @@ nav:
       - "Built Up Area": features/built-up-area.md
       - "Bus Station": features/bus-station.md
       - "Cable": features/cable.md
-      - "Cart Track": features/cart-track.md
+      - "Cart Track, Cart Track Bridge / Tunnel": features/cart-track.md
       - "Cemetery": features/cemetery.md
+      - "Communications Tower": features/communications-tower.md
       - "Conservation Area": features/conservation-area.md
       - "Cropland": features/cropland.md
       - "Dam": features/dam.md
@@ -105,10 +106,10 @@ nav:
       - "Intermittent Canal": features/intermittent-canal.md
       - "Intermittent River": features/intermittent-river.md
       - "Island": features/island.md
-      - "Land Aerodrome (Not Intact)": features/land-aerodrome-not-intact.md
       - "Land Aerodrome / Runway": features/land-aerodrome-runway.md
+      - "Land Aerodrome (Not Intact)": features/land-aerodrome-not-intact.md
       - "Land Cover (Small Scale)": features/land-cover-small-scale.md
-      - "Lighthouse / Communications Tower": features/lighthouse-communications-tower.md
+      - "Lighthouse": features/lighthouse.md
       - "Lock": features/lock.md
       - "Marsh / Bog": features/marsh-bog.md
       - "Military Installation": features/military-installation.md
@@ -122,10 +123,10 @@ nav:
       - "Pumping Station": features/pumping-station.md
       - "Radar Station": features/radar-station.md
       - "Railway": features/railway.md
-      - "Railway / Sidetrack (Not Intact)": features/railway-sidetrack-not-intact.md
-      - "Railway / Subway Platform": features/railway-subway-platform.md
       - "Railway Sidetrack": features/railway-sidetrack.md
+      - "Railway / Sidetrack (Not Intact)": features/railway-sidetrack-not-intact.md
       - "Railway Station": features/railway-station.md
+      - "Railway / Subway Platform": features/railway-subway-platform.md
       - "Railway Tunnel (Not Intact)": features/railway-tunnel-not-intact.md
       - "Railway Yard": features/railway-yard.md
       - "Reef": features/reef.md
