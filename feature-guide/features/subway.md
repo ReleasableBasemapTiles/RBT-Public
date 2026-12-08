@@ -3,7 +3,24 @@ name: "Subway"
 since: "1.0.0"
 style:
   # Picked by attribute, not by feature: the subway layers are tagged Railway (AN010), but subways have no DPS feature or FCODE.
-  - { layers: ["subway*"], where: { subclass: subway } }
+  # Intact lines only: not-intact lines have their own page, subway-not-intact.
+  - name: "Subway"
+    layers: ["subway*"]
+    where:
+      subclass: subway
+      dps_type:
+        - sidetrack_intact_broadstandard_nonelectrified
+        - sidetrack_intact_broadstandard_electrified
+        - sidetrack_intact_narrow_nonelectrified
+        - sidetrack_intact_narrow_electrified
+        - railway_intact_broadstandard_nonelectrified_singletrack
+        - railway_intact_broadstandard_electrified_singletrack
+        - railway_intact_broadstandard_nonelectrified_multipletracks
+        - railway_intact_broadstandard_electrified_multipletracks
+        - railway_intact_narrow_electrified_singletrack
+        - railway_intact_narrow_electrified_multipletracks
+        - railway_intact_narrow_nonelectrified_singletrack
+        - railway_intact_narrow_nonelectrified_multipletracks
 dps:
   - { products: ["JOG", "TM"], feature: "N/A" }
 views:
