@@ -21,6 +21,20 @@ style:
         - railway_intact_narrow_electrified_multipletracks
         - railway_intact_narrow_nonelectrified_singletrack
         - railway_intact_narrow_nonelectrified_multipletracks
+  # The railway name label, on intact subway lines.
+  - name: "Subway"
+    layers: ["railway--label"]
+    where:
+      subclass: subway
+      dps_type:
+        - railway_intact_broadstandard_nonelectrified_singletrack
+        - railway_intact_broadstandard_electrified_singletrack
+        - railway_intact_broadstandard_nonelectrified_multipletracks
+        - railway_intact_broadstandard_electrified_multipletracks
+        - railway_intact_narrow_electrified_singletrack
+        - railway_intact_narrow_electrified_multipletracks
+        - railway_intact_narrow_nonelectrified_singletrack
+        - railway_intact_narrow_nonelectrified_multipletracks
 dps:
   - { products: ["JOG", "TM"], feature: "N/A" }
 views:

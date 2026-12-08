@@ -21,6 +21,24 @@ style:
         - railway_not-intact_narrow_electrified_multipletracks
         - railway_not-intact_narrow_nonelectrified_singletrack
         - railway_not-intact_narrow_nonelectrified_multipletracks
+  # The not-intact label adds the status from the data, e.g. "Subway (construction)".
+  - name: "Subway (Not Intact)"
+    layers: ["railway--notIntact--label"]
+    where:
+      subclass: subway
+      dps_type:
+        - sidetrack_not-intact_broadstandard_nonelectrified
+        - sidetrack_not-intact_broadstandard_electrified
+        - sidetrack_not-intact_narrow_nonelectrified
+        - sidetrack_not-intact_narrow_electrified
+        - railway_not-intact_broadstandard_nonelectrified_singletrack
+        - railway_not-intact_broadstandard_electrified_singletrack
+        - railway_not-intact_broadstandard_nonelectrified_multipletracks
+        - railway_not-intact_broadstandard_electrified_multipletracks
+        - railway_not-intact_narrow_electrified_singletrack
+        - railway_not-intact_narrow_electrified_multipletracks
+        - railway_not-intact_narrow_nonelectrified_singletrack
+        - railway_not-intact_narrow_nonelectrified_multipletracks
 dps:
   - { products: ["JOG", "TM"], feature: "N/A" }
 views:

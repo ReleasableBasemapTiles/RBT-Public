@@ -127,6 +127,7 @@ nav:
       - "Railway / Sidetrack (Not Intact)": features/railway-sidetrack-not-intact.md
       - "Railway Station": features/railway-station.md
       - "Railway / Subway Platform": features/railway-subway-platform.md
+      - "Railway Tunnel": features/railway-tunnel.md
       - "Railway Tunnel (Not Intact)": features/railway-tunnel-not-intact.md
       - "Railway Yard": features/railway-yard.md
       - "Reef": features/reef.md

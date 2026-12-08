@@ -2,7 +2,8 @@
 name: "Tunnel"
 since: "1.0.0"
 style:
-  - { feature: "Tunnel", layers: ["!tunnel--trail"] }
+  # Railway tunnels have their own pages: Railway Tunnel and Railway Tunnel (Not Intact).
+  - { feature: "Tunnel", layers: ["!tunnel--trail", "!tunnel--railway*"] }
   - { feature: "Road", layers: ["road--major--label", "road--minor--label"], where: { brunnel: "tunnel" }, as: "Tunnel" }
 dps:
   - { products: ["ONC", "TPC"], feature: "Tunnel", attributes: "railway, road, other", geometry: "curve" }
