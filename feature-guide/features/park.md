@@ -7,7 +7,7 @@ dps:
   - { products: ["ONC", "TPC", "JOG", "TM"], feature: "Park", attributes: "all", geometry: "surface" }
 views:
   - caption: "Park"
-    at: "16.02/48.111332/-122.776393"
+    at: "15/48.111332/-122.776393"
 ---
 
 There is no area-based feature fill for parks in the Overlay style. Only the label will be used to designate the area as a park.

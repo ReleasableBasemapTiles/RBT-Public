@@ -67,7 +67,7 @@ export function resolveStyle(f, analysis, styleNames, opts = {}) {
     if (e.as && !analysis.features[e.as] && !opts.older) errors.push(`style: as: no layers in the styles have feature:name "${e.as}"`);
     const where = e.where ?? null;
     const sourceLayers = e.source_layer ? [].concat(e.source_layer) : null;
-    const row = { feature: e.feature ?? null, as: e.as ?? null, codes: e.feature ? analysis.features[e.feature].codes : [], layers: e.layers ?? [], source_layer: sourceLayers, where, styles: {} };
+    const row = { feature: e.feature ?? null, as: e.as ?? null, name: e.name ?? null, codes: e.feature ? analysis.features[e.feature].codes : [], layers: e.layers ?? [], source_layer: sourceLayers, where, styles: {} };
     // Every combination of the "where" values, e.g. { subclass: [shingle, shoal] } → two.
     const combos = Object.entries(where ?? {}).reduce((acc, [k, v]) => acc.flatMap(c => [].concat(v).map(x => ({ ...c, [k]: x }))), [{}]);
     for (const sn of styleNames) {
@@ -119,11 +119,11 @@ export function loadFeatures(dir, guide) {
     if (!Array.isArray(d.style)) err('style must be a list (use [] if the styles do not tag this feature yet)');
     for (const e of d.style ?? []) {
       const ok = typeof e === 'string' || (e && typeof e === 'object' && (e.feature || e.layers || e.source_layer) &&
-        Object.keys(e).every(k => ['feature', 'layers', 'source_layer', 'where', 'as'].includes(k)) &&
-        (e.as === undefined || typeof e.as === 'string') &&
+        Object.keys(e).every(k => ['feature', 'layers', 'source_layer', 'where', 'as', 'name'].includes(k)) &&
+        (e.as === undefined || typeof e.as === 'string') && (e.name === undefined || typeof e.name === 'string') &&
         (e.layers === undefined || (Array.isArray(e.layers) && e.layers.every(x => typeof x === 'string'))) &&
         (e.where === undefined || (typeof e.where === 'object' && !Array.isArray(e.where))));
-      if (!ok) err(`style: ${JSON.stringify(e)} should be a feature name, or { feature, layers: ["pattern", "!pattern"], source_layer, where: { attribute: value or [values] }, as: "feature shown as" }`);
+      if (!ok) err(`style: ${JSON.stringify(e)} should be a feature name, or { feature, layers: ["pattern", "!pattern"], source_layer, where: { attribute: value or [values] }, as: "feature shown as", name: "row name" }`);
     }
     for (const p of d.dps ?? []) {
       for (const k of Object.keys(p ?? {})) if (!DPS_KEYS.includes(k)) err(`dps: unknown field "${k}" (allowed: ${DPS_KEYS.join(', ')})`);

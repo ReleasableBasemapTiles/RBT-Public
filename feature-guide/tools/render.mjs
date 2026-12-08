@@ -96,7 +96,9 @@ for (const f of features) {
 if (errors.length) fail(errors);
 
 // Style features no page covers: a new feature needs a page (or a removed one its "removed").
-const covered = new Set(features.flatMap(f => f.resolved.entries.map(e => e.feature)));
+// A page covers a feature it names (as "feature" or "as"), or that is the only one a picked layer is tagged with.
+const covered = new Set(features.flatMap(f => f.resolved.entries.flatMap(e => [e.feature, e.as,
+  ...Object.values(e.styles).flatMap(s => s.layers.filter(l => l.features.length === 1).map(l => l.features[0]))])));
 const ignored = new Set(guide.ignore_features ?? []);
 const uncovered = Object.keys(analysis.features).filter(n => !covered.has(n) && !ignored.has(n));
 for (const n of uncovered) console.warn(`::warning::no page covers style feature "${n}" (${analysis.features[n].codes.join(', ')})`);

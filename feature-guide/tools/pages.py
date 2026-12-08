@@ -72,27 +72,28 @@ def _first(ranges: list[list[int]]) -> int | None:
 
 def _glance(f: dict, entries: list[dict], styles: list[str]) -> list[str]:
     """Zoom levels at which each style feature is drawn / has icons / has labels, per style."""
-    head = "| | " + " | ".join(STYLE_NAMES.get(s, s) for s in styles) + " |"
-    out = [head, "|---" * (len(styles) + 1) + "|"]
+    head = "| Feature | FCODE | " + " | ".join(STYLE_NAMES.get(s, s) for s in styles) + " |"
+    out = [head, "|---" * (len(styles) + 2) + "|"]
     for e in entries:
         # Entries chosen by layer or attribute alone have no feature name: use the page's.
         # "as": shown as another feature, e.g. road labels on bridges as Bridge.
-        title = _esc(e.get("as") or e["feature"] or f["name"])
+        # "name": the row's own name, in place of the feature and its "where" attributes.
+        title = _esc(e.get("name") or e.get("as") or e["feature"] or f["name"])
         codes = ", ".join(c for c in e["codes"] if c not in ("N/A", "No Code"))
         where = " · ".join(f"{k} = {' / '.join(map(str, v if isinstance(v, list) else [v]))}"
-                           for k, v in (e.get("where") or {}).items())
+                           for k, v in (e.get("where") or {}).items()) if not e.get("name") else ""
         for kind in ("drawn", "icons", "labels"):
             cells = [e["styles"][s][kind] for s in styles]
             if not any(cells):
                 continue
-            label = (f"**{title}**" + (f" `{codes}`" if codes else "") + (f" <small>{_esc(where)}</small>" if where else "")
+            label = (f"**{title}**" + (f" <small>{_esc(where)}</small>" if where else "")
                      + f" · {KIND_NAMES[kind].lower()}")
             vals = []
             for s in styles:
                 # No layers in this style, or layers that draw none of this kind (e.g. no label).
                 text = zoom_text(e["styles"][s][kind])
                 vals.append(text or '<span class="rbt-missing">Not in this style</span>')
-            out.append(f"| {label} | " + " | ".join(vals) + " |")
+            out.append(f"| {label} | " + (f"`{codes}`" if codes else "") + " | " + " | ".join(vals) + " |")
     return out + [""]
 
 

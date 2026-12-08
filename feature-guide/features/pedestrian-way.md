@@ -7,7 +7,7 @@ dps:
   - { products: ["TM"], feature: "N/A" }
 views:
   - caption: "Pedestrian Way"
-    at: "18/38.90253/-77.050517"
+    at: "17.5/38.90253/-77.05012"
 ---
 
 Pedestrian ways are not currently represented in the NGA DPS documents. Given the scale at which this feature is shown, it may be added in a future update to the NGA TM DPS.

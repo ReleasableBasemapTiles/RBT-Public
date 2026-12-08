@@ -15,5 +15,3 @@ views:
   - caption: "Surface (ZL 13)"
     at: "12.69/52.55591/13.29713"
 ---
-
-(Land Aerodrome) (point); Land Aerodrome runway pattern unknown (abandoned not usable construction)

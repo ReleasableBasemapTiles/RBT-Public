@@ -9,6 +9,6 @@ views:
     at: "5/36.8/-118.5"
 ---
 
-Generalized land cover from Overture Maps, drawn at small scales in five classes: barren, crop, grass, ice and shrub, with all other land cover in a single green.
+Generalized land cover, drawn at small scales in five classes: barren, crop, grass, ice and shrub, with all other land cover in a single green.
 
-**Visibility:** Fully opaque through ZL 7, then fades out by ZL 10 as the detailed land cover takes over.
+**Visibility:** Fully opaque through ZL 7, then fades out by ZL 10 as individual area features are used to portray the land cover.

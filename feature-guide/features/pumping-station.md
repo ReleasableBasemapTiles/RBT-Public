@@ -9,7 +9,7 @@ dps:
   - { products: ["JOG", "TM"], feature: "Pumping Station", attributes: "intact", geometry: "point" }
 views:
   - caption: "Pumping Station"
-    at: "16/38.873153/-77.003488"
+    at: "16/38.8742/-77.003488"
 ---
 
 **Topographic Style:** Modified from DPS – Surface outline follows surface guidance for a pumping station. Yellow shading for the area is an RBT addition.

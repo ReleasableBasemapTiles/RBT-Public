@@ -105,7 +105,7 @@ nav:
       - "Inland Waterbody": features/inland-waterbody.md
       - "Intermittent Canal": features/intermittent-canal.md
       - "Intermittent River": features/intermittent-river.md
-      - "Island": features/island.md
+      - "Island Label": features/island-label.md
       - "Land Aerodrome / Runway": features/land-aerodrome-runway.md
       - "Land Aerodrome (Not Intact)": features/land-aerodrome-not-intact.md
       - "Land Cover (Small Scale)": features/land-cover-small-scale.md
@@ -127,7 +127,7 @@ nav:
       - "Railway / Sidetrack (Not Intact)": features/railway-sidetrack-not-intact.md
       - "Railway Station": features/railway-station.md
       - "Railway / Subway Platform": features/railway-subway-platform.md
-      - "Railway Tunnel (Not Intact)": features/railway-tunnel-not-intact.md
+      - "Railway Tunnel / Subway (Not Intact)": features/railway-tunnel-not-intact.md
       - "Railway Yard": features/railway-yard.md
       - "Reef": features/reef.md
       - "Rice Field": features/rice-field.md
