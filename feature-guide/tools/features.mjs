@@ -76,6 +76,8 @@ export function resolveStyle(f, analysis, styleNames, opts = {}) {
       if (where) {
         chosen = chosen.map(l => ({ ...l, zooms: ranges(combos.flatMap(c => zoomsOf(l.raw, c))) })).filter(l => l.zooms.length);
       }
+      // "max_zoom": only up to this zoom level, e.g. a small-scale page whose larger scales other pages cover.
+      if (e.max_zoom !== undefined) chosen = chosen.map(l => ({ ...l, zooms: ranges(zs(l.zooms).filter(z => z <= e.max_zoom)) })).filter(l => l.zooms.length);
       const sum = k => ranges(zs(chosen.filter(l => k(l.kind)).flatMap(l => l.zooms)));
       row.styles[sn] = { layers: chosen, drawn: sum(k => k === 'drawn'), icons: sum(k => k.startsWith('icon')), labels: sum(k => k.endsWith('label')) };
     }
@@ -119,11 +121,12 @@ export function loadFeatures(dir, guide) {
     if (!Array.isArray(d.style)) err('style must be a list (use [] if the styles do not tag this feature yet)');
     for (const e of d.style ?? []) {
       const ok = typeof e === 'string' || (e && typeof e === 'object' && (e.feature || e.layers || e.source_layer) &&
-        Object.keys(e).every(k => ['feature', 'layers', 'source_layer', 'where', 'as', 'name'].includes(k)) &&
+        Object.keys(e).every(k => ['feature', 'layers', 'source_layer', 'where', 'as', 'name', 'max_zoom'].includes(k)) &&
+        (e.max_zoom === undefined || (Number.isInteger(e.max_zoom) && e.max_zoom >= 0 && e.max_zoom <= 22)) &&
         (e.as === undefined || typeof e.as === 'string') && (e.name === undefined || typeof e.name === 'string') &&
         (e.layers === undefined || (Array.isArray(e.layers) && e.layers.every(x => typeof x === 'string'))) &&
         (e.where === undefined || (typeof e.where === 'object' && !Array.isArray(e.where))));
-      if (!ok) err(`style: ${JSON.stringify(e)} should be a feature name, or { feature, layers: ["pattern", "!pattern"], source_layer, where: { attribute: value or [values] }, as: "feature shown as", name: "row name" }`);
+      if (!ok) err(`style: ${JSON.stringify(e)} should be a feature name, or { feature, layers: ["pattern", "!pattern"], source_layer, where: { attribute: value or [values] }, as: "feature shown as", name: "row name", max_zoom: last zoom level }`);
     }
     for (const p of d.dps ?? []) {
       for (const k of Object.keys(p ?? {})) if (!DPS_KEYS.includes(k)) err(`dps: unknown field "${k}" (allowed: ${DPS_KEYS.join(', ')})`);

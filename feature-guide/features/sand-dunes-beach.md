@@ -14,7 +14,3 @@ views:
 ---
 
 **Overlay Style:** Surface area feature graphics are not used for sand dunes or beaches in the Overlay style. Only labels are used to denote sand dunes or beaches when portrayed with this style.
-
-**Visibility by size (Dark style):**
-
-- Size dependent: ≥ 15,625,000 m² = ZL4, ≥ 0 m² = ZL9

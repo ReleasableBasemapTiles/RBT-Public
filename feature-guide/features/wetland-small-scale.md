@@ -2,14 +2,12 @@
 name: "Wetland (Small Scale)"
 since: "1.0.0"
 style:
-  # The low-zoom wetland pattern only; the Marsh / Bog, Swamp and Rice Field pages cover the rest.
-  - { feature: "Bog", layers: ["wetland--*"], where: { subclass: [bog] } }
-  - { feature: "Marsh", layers: ["wetland--*"], where: { subclass: [marsh, reedbed, saltmarsh, wet_meadow, wetland, unknown_wetland] } }
-  - { feature: "Swamp", layers: ["wetland--*"], where: { subclass: [swamp, mangrove] } }
-  - { feature: "Rice Field", layers: ["wetland--*"], where: { subclass: [rice, paddy] } }
+  # Small scales only (up to ZL 8): the Marsh / Bog, Swamp and Rice Field pages cover the rest.
+  # Topographic names wetlands with its land-cover label layer; Dark and Overlay with wetland--label.
+  - { name: "Wetland", layers: ["wetland--*", "landcover--label"], where: { subclass: [bog, marsh, reedbed, saltmarsh, wet_meadow, wetland, unknown_wetland, swamp, mangrove, rice, paddy] }, max_zoom: 8 }
 dps:
   - { products: ["GNC", "JNC"], document: "NGA.SIG.0042_1.0_JNCGNC" }
 views:
   - caption: "Wetland (Small Scale)"
-    at: "8/25.904/-80.595"
+    at: "6.94/25.757/-80.561"
 ---

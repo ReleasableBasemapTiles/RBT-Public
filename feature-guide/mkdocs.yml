@@ -144,17 +144,19 @@ nav:
       - "Shingle / Shoal": features/shingle-shoal.md
       - "Sports Ground": features/sports-ground.md
       - "Stadium": features/stadium.md
-      - "Storage Tank / Water Tower": features/storage-tank-water-tower.md
+      - "Storage Tank": features/storage-tank.md
       - "Subway": features/subway.md
       - "Subway (Not Intact)": features/subway-not-intact.md
       - "Swamp": features/swamp.md
+      - "Swamp (Mangrove)": features/swamp-mangrove.md
       - "Thicket / Brush / Scrub": features/thicket-brush-scrub.md
       - "Tidal Water": features/tidal-water.md
       - "Tower (Non-Communication)": features/tower-non-communication.md
       - "Trail / Foot Path / Cycleway": features/trail-foot-path-cycleway.md
-      - "Tunnel": features/tunnel.md
+      - "Tunnel (Road)": features/tunnel.md
       - "Vineyard": features/vineyard.md
       - "Water Aerodrome": features/water-aerodrome.md
+      - "Water Tower": features/water-tower.md
       - "Wetland (Small Scale)": features/wetland-small-scale.md
       - "Wind Farm": features/wind-farm.md
       - "Wind Turbine (Offshore)": features/wind-turbine-offshore.md

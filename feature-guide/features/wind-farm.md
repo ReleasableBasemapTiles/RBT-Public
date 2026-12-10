@@ -13,6 +13,6 @@ views:
     at: "11.9/51.72008/1.22187"
 ---
 
-NOTE for Topographic Dark Styles: Modified from DPS – Surface outline follows surface guidance for a wind farm. Purple shading for the area is an RBT addition does not necessarily denote a vertical obstruction.
+For Topographic and Dark Styles: Modified from DPS – Surface outline follows surface guidance for a wind farm. Purple shading for the area is an RBT addition does not necessarily denote a vertical obstruction.
 
 There is no area fill color used for wind farms in the Overlay Style. The dashed perimeter line is the only indication of an area-based feature.

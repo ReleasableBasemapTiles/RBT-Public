@@ -1,5 +1,5 @@
 ---
-name: "Tunnel"
+name: "Tunnel (Road)"
 since: "1.0.0"
 style:
   # Railway tunnels have their own pages: Railway Tunnel and Railway Tunnel (Not Intact).
