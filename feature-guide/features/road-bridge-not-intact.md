@@ -16,3 +16,5 @@ views:
 ---
 
 The RBT style for portraying damaged or destroyed roads and bridges differs from the TM DPS by using a “Highlighter Yellow” background color on these features so that the map viewer can more easily see that the features are not fully functional. RBT styles also maintain the style of the original feature, which differs from the TM DPS document which uses different styles for roads with various numbers of lanes and only 2 styles for not intact roads.
+
+**Labels:** Motorways, trunk and primary roads are labelled from ZL 12 (1:108,335), secondary roads from ZL 13 (1:54,167), tertiary roads and links from ZL 14 (1:27,083), and other roads from ZL 15 (1:13,541).

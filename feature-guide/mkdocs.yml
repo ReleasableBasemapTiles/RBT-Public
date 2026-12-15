@@ -84,7 +84,7 @@ nav:
       - "Cemetery": features/cemetery.md
       - "Communications Tower": features/communications-tower.md
       - "Conservation Area": features/conservation-area.md
-      - "Cropland": features/cropland.md
+      - "Cropland / Farmland": features/cropland.md
       - "Dam": features/dam.md
       - "Ditch": features/ditch.md
       - "Electric Power Station": features/electric-power-station.md

@@ -2,7 +2,8 @@
 name: "Ditch"
 since: "1.1.0"
 style:
-  - "Ditch"
+  # The waterway layers are shared with rivers, streams and canals: ditches and drains only.
+  - { feature: "Ditch", where: { subclass: [ditch, drain] } }
 dps:
   - { products: ["TM"], feature: "Ditch", attributes: "perennial", geometry: "curve" }
   - { products: ["TM"], feature: "Ditch", attributes: "intermittent, dry", geometry: "curve" }

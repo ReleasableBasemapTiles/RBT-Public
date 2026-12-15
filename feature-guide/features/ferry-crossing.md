@@ -12,3 +12,5 @@ views:
 
 Modified from DPS – Drawn as a purple line rather than black. The Overlay style adds a dark halo.
 
+**Labels:** The label reads "Ferry" from ZL 12 (1:108,335). Named ferry crossings show their name from ZL 15 (1:13,541).
+

@@ -2,7 +2,7 @@
 name: "Reef"
 since: "1.1.0"
 style:
-  - "Reef"
+  - { feature: "Reef", where: { subclass: reef } }
 dps:
   - { products: ["JOG", "TM"], feature: "Reef", attributes: "exposed", geometry: "surface" }
 views:

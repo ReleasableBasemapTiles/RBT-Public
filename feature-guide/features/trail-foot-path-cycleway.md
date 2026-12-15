@@ -7,7 +7,8 @@ changes:
 style:
   - "Trail"
   - { feature: "Bridge", layers: ["*trail*"] }
-  - { feature: "Tunnel", layers: ["*trail*"] }
+  # The tunnel halo is shared with roads and tracks: paths, footways, bridleways, steps and cycleways only.
+  - { feature: "Tunnel", layers: ["*trail*"], where: { subclass: [path, footway, bridleway, steps, cycleway] } }
 dps:
   - { products: ["TM"], feature: "Trail", attributes: "all", geometry: "curve" }
   - { products: ["TM"], feature: "Bridge", attributes: "pedestrian", geometry: "curve" }

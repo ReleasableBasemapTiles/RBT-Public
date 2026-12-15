@@ -4,8 +4,9 @@ since: "1.0.0"
 revised: ["1.1.0"]
 style:
   - "Track"
-  - { feature: "Bridge", layers: ["*track*"] }
-  - { feature: "Tunnel", layers: ["*track*"] }
+  # The bridge and tunnel layers are shared with other roads: tracks only.
+  - { feature: "Bridge", layers: ["*track*"], where: { subclass: track } }
+  - { feature: "Tunnel", layers: ["*track*"], where: { subclass: track } }
 dps:
   - { products: ["TM"], feature: "Cart Track", attributes: "all", geometry: "curve" }
 views:

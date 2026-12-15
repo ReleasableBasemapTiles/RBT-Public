@@ -1,5 +1,5 @@
 ---
-name: "Cropland"
+name: "Cropland / Farmland"
 since: "1.1.0"
 style:
   - { feature: "Cropland", where: { subclass: [farmland] } }

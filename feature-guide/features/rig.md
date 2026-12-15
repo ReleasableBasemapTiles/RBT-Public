@@ -9,6 +9,8 @@ dps:
 views:
   - caption: "Offshore"
     at: "9.87/28.3604/-91.0639"
+  - caption: "Offshore (close-up)"
+    at: "13.5/28.3566/-91.0699"
   - caption: "Onshore"
     at: "13/35.43/-118.98"
 ---
