@@ -1,0 +1,68 @@
+/* Per-version content and the RBT version menu in the header. */
+.rbt-v[hidden] { display: none !important; }
+.md-typeset .rbt-vnote { margin: 0 0 0.6rem; font-size: 0.7rem; color: var(--md-default-fg-color--light); }
+.md-typeset .rbt-vnote.rbt-absent { font-size: 0.75rem; font-style: italic; }
+.rbt-version-menu { margin: 0 0.4rem; flex-shrink: 0; }
+.rbt-version-menu select {
+  padding: 0.25rem 0.4rem;
+  border: 1px solid #ffffff80;
+  border-radius: 0.2rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.7rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.rbt-version-menu select option { color: initial; }
+.rbt-filtered, .rbt-out { display: none; }
+
+/* Example images: one full-width image per style tab. */
+.md-typeset img.rbt-map {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: 0.2rem;
+}
+.md-typeset .rbt-caption { margin: 0.3rem 0 0; font-size: 0.7rem; }
+.md-typeset .rbt-caption code { font-size: 0.65rem; }
+
+.rbt-badge {
+  display: inline-block;
+  padding: 0.1rem 0.5rem;
+  margin-right: 0.3rem;
+  border-radius: 1rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  background: var(--md-accent-fg-color--transparent);
+  color: var(--md-default-fg-color);
+}
+.rbt-badge.rbt-revised { background: #ffb30033; }
+.rbt-badge.rbt-removed { background: #e5393533; }
+.rbt-missing { color: var(--md-code-hl-special-color, #e53935); font-weight: 600; }
+.rbt-back { margin-top: 2rem; }
+
+/* Table of contents */
+.rbt-filter { width: 100%; max-width: 28rem; padding: 0.4rem 0.6rem; margin-bottom: 0.8rem; font-size: 0.75rem; }
+.md-typeset table.rbt-toc { display: table; width: 100%; font-size: 0.7rem; }
+.md-typeset table.rbt-toc td { vertical-align: middle; padding: 0.3rem 0.6rem; }
+.md-typeset table.rbt-toc td:first-child { width: 96px; min-width: 96px; padding-right: 0; }
+.md-typeset table.rbt-toc td:nth-child(2) { min-width: 9rem; }
+.md-typeset table.rbt-toc img.thumb { display: block; width: 96px; height: 60px; object-fit: cover; border-radius: 0.15rem; }
+.md-typeset table.rbt-toc th:not([data-nosort]) { cursor: pointer; user-select: none; }
+.md-typeset table.rbt-toc th[aria-sort="ascending"]::after { content: " ▲"; }
+.md-typeset table.rbt-toc th[aria-sort="descending"]::after { content: " ▼"; }
+.rbt-removed-row { opacity: 0.55; }
+
+/* DPS product chips */
+.rbt-chip {
+  display: inline-block;
+  padding: 0 0.35rem;
+  margin: 0 0.15rem 0.1rem 0;
+  border-radius: 0.2rem;
+  font-size: 0.65rem;
+  font-weight: 600;
+  background: var(--md-default-fg-color--lightest);
+}
+.md-typeset table:not([class]) small { opacity: 0.75; }
