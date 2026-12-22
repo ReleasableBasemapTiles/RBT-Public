@@ -3,10 +3,10 @@
   "name": "RBT-GRAY",
   "metadata": {
     "version:info": {
-      "schema:version": "2.1.0",
-      "style:version": "2.1.0",
-      "tileserver-gl:version": "5.7.0-pre.1",
-      "maplibre-gl-js:version": "5.24.0",
+      "schema:version": "2.2.0",
+      "style:version": "2.2.0",
+      "tileserver-gl:version": "5.7.0",
+      "maplibre-gl-js:version": "6.11.2",
       "maplibre-native:version": "6.4.1"
     },
     "license:info": {
@@ -63,33 +63,6 @@
       "source": "RBT",
       "source-layer": "builtup_polygon",
       "minzoom": 4,
-      "filter": [
-        "step",
-        [
-          "zoom"
-        ],
-        [
-          "match",
-          [
-            "get",
-            "class"
-          ],
-          "ne",
-          true,
-          false
-        ],
-        8,
-        [
-          "match",
-          [
-            "get",
-            "class"
-          ],
-          "osm",
-          true,
-          false
-        ]
-      ],
       "layout": {
         "visibility": "visible"
       },
@@ -116,14 +89,38 @@
       "metadata": {
         "feature:info": {
           "feature:name": [
-            "Farmland",
+            "Crop Land",
             "Forest",
-            "Swamp"
+            "Swamp",
+            "Bog",
+            "Marsh",
+            "Rice Field",
+            "Grassland",
+            "Brush",
+            "Thicket",
+            "Orchard",
+            "Vineyard",
+            "Sand Dunes",
+            "Soil Surface Region",
+            "Foreshore",
+            "Rock Formation"
           ],
           "feature:code": [
             "EA010",
             "EC015",
-            "ED020"
+            "ED020",
+            "BH015",
+            "ED010",
+            "BH135",
+            "EB010",
+            "EB070",
+            "EB020",
+            "EA040",
+            "EA050",
+            "DB170",
+            "DA010",
+            "BA023",
+            "DB160"
           ]
         }
       },
@@ -266,14 +263,8 @@
       "type": "fill",
       "metadata": {
         "feature:info": {
-          "feature:name": [
-            "Park",
-            "Golf Course"
-          ],
-          "feature:code": [
-            "AK120",
-            "AK100"
-          ]
+          "feature:name": "Conservation Area",
+          "feature:code": "FA210"
         }
       },
       "source": "RBT",
@@ -1028,6 +1019,12 @@
     {
       "id": "hillshade",
       "type": "hillshade",
+      "metadata": {
+        "feature:info": {
+          "feature:name": "Shaded Relief",
+          "feature:code": "No Code"
+        }
+      },
       "source": "TERRAIN",
       "layout": {
         "visibility": "visible"
@@ -1332,8 +1329,16 @@
       "type": "fill",
       "metadata": {
         "feature:info": {
-          "feature:name": "Inland Waterbody",
-          "feature:code": "BH082"
+          "feature:name": [
+            "Inland Waterbody",
+            "River",
+            "Navigable Canal"
+          ],
+          "feature:code": [
+            "BH082",
+            "BH140",
+            "BH020"
+          ]
         }
       },
       "source": "RBT",
@@ -1348,8 +1353,16 @@
       "type": "fill",
       "metadata": {
         "feature:info": {
-          "feature:name": "Inland Waterbody",
-          "feature:code": "BH082"
+          "feature:name": [
+            "Inland Waterbody",
+            "River",
+            "Navigable Canal"
+          ],
+          "feature:code": [
+            "BH082",
+            "BH140",
+            "BH020"
+          ]
         }
       },
       "source": "RBT",
@@ -1372,8 +1385,8 @@
       "type": "fill",
       "metadata": {
         "feature:info": {
-          "feature:name": "Inland Waterbody",
-          "feature:code": "BH082"
+          "feature:name": "Tidal Water",
+          "feature:code": "BA040"
         }
       },
       "source": "RBT",
@@ -1391,8 +1404,16 @@
       "type": "fill",
       "metadata": {
         "feature:info": {
-          "feature:name": "Inland Waterbody",
-          "feature:code": "BH082"
+          "feature:name": [
+            "Inland Waterbody",
+            "River",
+            "Navigable Canal"
+          ],
+          "feature:code": [
+            "BH082",
+            "BH140",
+            "BH020"
+          ]
         }
       },
       "source": "RBT",
@@ -1408,6 +1429,12 @@
     {
       "id": "pier--fill",
       "type": "fill",
+      "metadata": {
+        "feature:info": {
+          "feature:name": "Shoreline Construction",
+          "feature:code": "BB081"
+        }
+      },
       "source": "RBT",
       "source-layer": "pier_polygon",
       "filter": [
@@ -1481,12 +1508,14 @@
       "metadata": {
         "feature:info": {
           "feature:name": [
-            "Tidal Water",
-            "Reef"
+            "Foreshore",
+            "Reef",
+            "Soil Surface Region"
           ],
           "feature:code": [
-            "BA040",
-            "BD120"
+            "BA023",
+            "BD120",
+            "DA010"
           ]
         }
       },
@@ -2644,6 +2673,12 @@
     {
       "id": "tunnel--pedestrian",
       "type": "line",
+      "metadata": {
+        "feature:info": {
+          "feature:name": "Tunnel",
+          "feature:code": "AQ130"
+        }
+      },
       "source": "RBT",
       "source-layer": "road_line",
       "minzoom": 14,
@@ -3587,7 +3622,7 @@
       "type": "line",
       "metadata": {
         "feature:info": {
-          "feature:name": "Track",
+          "feature:name": "Cart Track",
           "feature:code": "AP010"
         }
       },
@@ -4576,6 +4611,12 @@
     {
       "id": "road--pedestrian--line3",
       "type": "line",
+      "metadata": {
+        "feature:info": {
+          "feature:name": "Road",
+          "feature:code": "AP030"
+        }
+      },
       "source": "RBT",
       "source-layer": "road_line",
       "minzoom": 14,
@@ -6806,6 +6847,12 @@
     {
       "id": "bridge--pedestrian--line3",
       "type": "line",
+      "metadata": {
+        "feature:info": {
+          "feature:name": "Bridge",
+          "feature:code": "AQ040"
+        }
+      },
       "source": "RBT",
       "source-layer": "road_line",
       "minzoom": 15,
@@ -8344,7 +8391,7 @@
         "feature:info": {
           "feature:name": [
             "Bog",
-            "Farmland",
+            "Crop Land",
             "Forest",
             "Grassland",
             "Marsh",
@@ -8353,8 +8400,11 @@
             "Sand Dunes",
             "Swamp",
             "Brush",
-            "Tidal Water",
-            "Vineyard"
+            "Foreshore",
+            "Vineyard",
+            "Soil Surface Region",
+            "Rock Formation",
+            "Thicket"
           ],
           "feature:code": [
             "BH015",
@@ -8367,8 +8417,11 @@
             "DB170",
             "ED020",
             "EB070",
-            "BA040",
-            "EA050"
+            "BA023",
+            "EA050",
+            "DA010",
+            "DB160",
+            "EB020"
           ]
         }
       },
@@ -9026,7 +9079,7 @@
       "metadata": {
         "feature:info": {
           "feature:name": [
-            "Track",
+            "Cart Track",
             "Trail"
           ],
           "feature:code": [
@@ -9278,8 +9331,14 @@
       "type": "symbol",
       "metadata": {
         "feature:info": {
-          "feature:name": "Inland Waterbody",
-          "feature:code": "BH082"
+          "feature:name": [
+            "Inland Waterbody",
+            "Tidal Water"
+          ],
+          "feature:code": [
+            "BH082",
+            "BA040"
+          ]
         }
       },
       "source": "RBT",
@@ -9421,8 +9480,18 @@
       "type": "symbol",
       "metadata": {
         "feature:info": {
-          "feature:name": "Inland Waterbody",
-          "feature:code": "BH082"
+          "feature:name": [
+            "Inland Waterbody",
+            "Tidal Water",
+            "Navigable Canal",
+            "River"
+          ],
+          "feature:code": [
+            "BH082",
+            "BA040",
+            "BH020",
+            "BH140"
+          ]
         }
       },
       "source": "RBT",
@@ -10391,14 +10460,8 @@
       "type": "symbol",
       "metadata": {
         "feature:info": {
-          "feature:name": [
-            "Park",
-            "Golf Course"
-          ],
-          "feature:code": [
-            "AK120",
-            "AK100"
-          ]
+          "feature:name": "Building",
+          "feature:code": "AL013"
         }
       },
       "source": "RBT",
@@ -14983,6 +15046,12 @@
     {
       "id": "poi--label",
       "type": "symbol",
+      "metadata": {
+        "feature:info": {
+          "feature:name": "Building",
+          "feature:code": "AL013"
+        }
+      },
       "source": "RBT",
       "source-layer": "poi_point",
       "minzoom": 15,
@@ -17811,8 +17880,8 @@
       "type": "symbol",
       "metadata": {
         "feature:info": {
-          "feature:name": "Hypsographic Feature",
-          "feature:code": "N/A"
+          "feature:name": "Named Location",
+          "feature:code": "ZD040"
         }
       },
       "source": "RBT",
@@ -18160,8 +18229,8 @@
       "type": "symbol",
       "metadata": {
         "feature:info": {
-          "feature:name": "Administrative Boundary",
-          "feature:code": "FA000"
+          "feature:name": "Geopolitical Entity",
+          "feature:code": "FA002"
         }
       },
       "source": "RBT",
@@ -18534,8 +18603,8 @@
       "type": "symbol",
       "metadata": {
         "feature:info": {
-          "feature:name": "Administrative Boundary",
-          "feature:code": "FA000"
+          "feature:name": "Geopolitical Entity",
+          "feature:code": "FA002"
         }
       },
       "source": "RBT",
@@ -18653,76 +18722,166 @@
             "zoom"
           ],
           [
-            "coalesce",
+            "case",
             [
-              "get",
-              "nga_short_name"
+              "==",
+              [
+                "get",
+                "status_cd"
+              ],
+              98
             ],
             [
-              "get",
-              "gns_short_name"
+              "coalesce",
+              [
+                "get",
+                "nga_short_name"
+              ],
+              [
+                "get",
+                "adm0_name"
+              ],
+              [
+                "get",
+                "gns_short_name"
+              ]
             ],
             [
-              "get",
-              "adm0_name"
+              "coalesce",
+              [
+                "get",
+                "nga_short_name"
+              ],
+              [
+                "get",
+                "gns_short_name"
+              ],
+              [
+                "get",
+                "adm0_name"
+              ]
             ]
           ],
           3,
           [
             "case",
             [
-              "match",
+              "==",
               [
                 "get",
-                "iso_3"
+                "status_cd"
               ],
-              [
-                "DOM",
-                "COD",
-                "BDI",
-                "RWA",
-                "CAF",
-                "SLE",
-                "CPV",
-                "GNB",
-                "GMB",
-                "DJI",
-                "GNQ",
-                "STP",
-                "NLD",
-                "LUX",
-                "CHE",
-                "BIH",
-                "MDA",
-                "MNE",
-                "MKD",
-                "JOR",
-                "LBN",
-                "ISR",
-                "KWT",
-                "BHR",
-                "AZE",
-                "TJK",
-                "ARE",
-                "BGD",
-                "GTM",
-                "HND",
-                "NIC",
-                "CRI",
-                "TTO",
-                "BRB",
-                "SUR",
-                "ATG",
-                "DMA",
-                "LCA",
-                "BHS"
-              ],
-              true,
-              false
+              98
             ],
             [
-              "get",
-              "nga_short_name"
+              "coalesce",
+              [
+                "get",
+                "nga_short_name"
+              ],
+              [
+                "get",
+                "adm0_name"
+              ],
+              [
+                "get",
+                "gns_short_name"
+              ]
+            ],
+            [
+              "case",
+              [
+                "match",
+                [
+                  "get",
+                  "iso_3"
+                ],
+                [
+                  "DOM",
+                  "COD",
+                  "BDI",
+                  "RWA",
+                  "CAF",
+                  "SLE",
+                  "CPV",
+                  "GNB",
+                  "GMB",
+                  "DJI",
+                  "GNQ",
+                  "STP",
+                  "NLD",
+                  "LUX",
+                  "CHE",
+                  "BIH",
+                  "MDA",
+                  "MNE",
+                  "MKD",
+                  "JOR",
+                  "LBN",
+                  "ISR",
+                  "KWT",
+                  "BHR",
+                  "AZE",
+                  "TJK",
+                  "ARE",
+                  "BGD",
+                  "GTM",
+                  "HND",
+                  "NIC",
+                  "CRI",
+                  "TTO",
+                  "BRB",
+                  "SUR",
+                  "ATG",
+                  "DMA",
+                  "LCA",
+                  "BHS"
+                ],
+                true,
+                false
+              ],
+              [
+                "get",
+                "nga_short_name"
+              ],
+              [
+                "coalesce",
+                [
+                  "get",
+                  "gns_short_name"
+                ],
+                [
+                  "get",
+                  "adm0_name"
+                ]
+              ]
+            ]
+          ],
+          5,
+          [
+            "case",
+            [
+              "==",
+              [
+                "get",
+                "status_cd"
+              ],
+              98
+            ],
+            [
+              "coalesce",
+              [
+                "get",
+                "nga_short_name"
+              ],
+              [
+                "get",
+                "adm0_name"
+              ],
+              [
+                "get",
+                "gns_short_name"
+              ]
             ],
             [
               "coalesce",
@@ -18736,16 +18895,102 @@
               ]
             ]
           ],
-          5,
+          6,
           [
-            "coalesce",
+            "case",
             [
-              "get",
-              "gns_short_name"
+              "==",
+              [
+                "get",
+                "status_cd"
+              ],
+              98
             ],
             [
-              "get",
-              "adm0_name"
+              "case",
+              [
+                "match",
+                [
+                  "get",
+                  "iso_3"
+                ],
+                [
+                  "GUF"
+                ],
+                true,
+                false
+              ],
+              [
+                "coalesce",
+                [
+                  "get",
+                  "adm0_name"
+                ],
+                [
+                  "get",
+                  "gns_short_name"
+                ]
+              ],
+              [
+                "coalesce",
+                [
+                  "get",
+                  "nga_short_name"
+                ],
+                [
+                  "get",
+                  "adm0_name"
+                ],
+                [
+                  "get",
+                  "gns_short_name"
+                ]
+              ]
+            ],
+            [
+              "coalesce",
+              [
+                "get",
+                "gns_short_name"
+              ],
+              [
+                "get",
+                "adm0_name"
+              ]
+            ]
+          ],
+          8,
+          [
+            "case",
+            [
+              "==",
+              [
+                "get",
+                "status_cd"
+              ],
+              98
+            ],
+            [
+              "coalesce",
+              [
+                "get",
+                "adm0_name"
+              ],
+              [
+                "get",
+                "gns_short_name"
+              ]
+            ],
+            [
+              "coalesce",
+              [
+                "get",
+                "gns_short_name"
+              ],
+              [
+                "get",
+                "adm0_name"
+              ]
             ]
           ]
         ],
@@ -18819,16 +19064,37 @@
           5,
           6,
           [
-            "step",
+            "case",
             [
-              "get",
-              "area"
+              "==",
+              [
+                "get",
+                "status_cd"
+              ],
+              98
             ],
-            1,
-            60000000000,
-            15,
-            1000000000000,
-            30
+            [
+              "step",
+              [
+                "get",
+                "area"
+              ],
+              5,
+              60000000000,
+              12
+            ],
+            [
+              "step",
+              [
+                "get",
+                "area"
+              ],
+              1,
+              60000000000,
+              15,
+              1000000000000,
+              30
+            ]
           ]
         ],
         "text-size": [

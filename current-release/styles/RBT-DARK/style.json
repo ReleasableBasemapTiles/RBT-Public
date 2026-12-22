@@ -3,10 +3,10 @@
   "name": "RBT-DARK",
   "metadata": {
     "version:info": {
-      "schema:version": "2.1.0",
-      "style:version": "2.1.0",
-      "tileserver-gl:version": "5.7.0-pre.1",
-      "maplibre-gl-js:version": "5.24.0",
+      "schema:version": "2.2.0",
+      "style:version": "2.2.0",
+      "tileserver-gl:version": "5.7.0",
+      "maplibre-gl-js:version": "6.11.2",
       "maplibre-native:version": "6.4.1"
     },
     "license:info": {
@@ -98,7 +98,7 @@
       "metadata": {
         "feature:info": {
           "feature:name": [
-            "Farmland",
+            "Crop Land",
             "Forest",
             "Swamp"
           ],
@@ -515,6 +515,12 @@
     {
       "id": "hillshade",
       "type": "hillshade",
+      "metadata": {
+        "feature:info": {
+          "feature:name": "Shaded Relief",
+          "feature:code": "No Code"
+        }
+      },
       "source": "TERRAIN",
       "paint": {
         "hillshade-illumination-direction": 315,
@@ -669,7 +675,7 @@
             ],
             800,
             1,
-            1
+            0.9
           ],
           11,
           [
@@ -683,7 +689,7 @@
               800
             ],
             1,
-            1
+            0.9
           ],
           12,
           [
@@ -698,7 +704,7 @@
               800
             ],
             1,
-            1
+            0.9
           ],
           13,
           [
@@ -714,7 +720,235 @@
               800
             ],
             1,
-            1
+            0.9
+          ]
+        ],
+        "line-width": [
+          "step",
+          [
+            "zoom"
+          ],
+          [
+            "match",
+            [
+              "get",
+              "index"
+            ],
+            800,
+            0.6,
+            0.3
+          ],
+          11,
+          [
+            "match",
+            [
+              "get",
+              "index"
+            ],
+            [
+              400,
+              800
+            ],
+            0.6,
+            0.3
+          ],
+          12,
+          [
+            "match",
+            [
+              "get",
+              "index"
+            ],
+            [
+              200,
+              400,
+              800
+            ],
+            0.6,
+            0.3
+          ],
+          13,
+          [
+            "match",
+            [
+              "get",
+              "index"
+            ],
+            [
+              100,
+              200,
+              400,
+              800
+            ],
+            0.6,
+            0.3
+          ]
+        ]
+      }
+    },
+    {
+      "id": "elevationContour--snow--ice",
+      "type": "line",
+      "metadata": {
+        "feature:info": {
+          "feature:name": "Elevation Contour",
+          "feature:code": "CA010"
+        }
+      },
+      "source": "RBT",
+      "source-layer": "contours",
+      "minzoom": 9,
+      "filter": [
+        "all",
+        [
+          "==",
+          [
+            "get",
+            "is_ice"
+          ],
+          1
+        ],
+        [
+          "step",
+          [
+            "zoom"
+          ],
+          [
+            "in",
+            [
+              "get",
+              "index"
+            ],
+            [
+              "literal",
+              [
+                200,
+                400,
+                800
+              ]
+            ]
+          ],
+          11,
+          [
+            "in",
+            [
+              "get",
+              "index"
+            ],
+            [
+              "literal",
+              [
+                100,
+                200,
+                400,
+                800
+              ]
+            ]
+          ],
+          12,
+          [
+            "in",
+            [
+              "get",
+              "index"
+            ],
+            [
+              "literal",
+              [
+                50,
+                100,
+                200,
+                400,
+                800
+              ]
+            ]
+          ],
+          13,
+          [
+            "in",
+            [
+              "get",
+              "index"
+            ],
+            [
+              "literal",
+              [
+                20,
+                100,
+                200,
+                400,
+                800
+              ]
+            ]
+          ]
+        ]
+      ],
+      "layout": {
+        "visibility": "visible",
+        "line-join": "round",
+        "line-cap": "round"
+      },
+      "paint": {
+        "line-color": "rgba(124,161,191,1)",
+        "line-opacity": [
+          "step",
+          [
+            "zoom"
+          ],
+          [
+            "match",
+            [
+              "get",
+              "index"
+            ],
+            800,
+            1,
+            0.9
+          ],
+          11,
+          [
+            "match",
+            [
+              "get",
+              "index"
+            ],
+            [
+              400,
+              800
+            ],
+            1,
+            0.9
+          ],
+          12,
+          [
+            "match",
+            [
+              "get",
+              "index"
+            ],
+            [
+              200,
+              400,
+              800
+            ],
+            1,
+            0.9
+          ],
+          13,
+          [
+            "match",
+            [
+              "get",
+              "index"
+            ],
+            [
+              100,
+              200,
+              400,
+              800
+            ],
+            1,
+            0.9
           ]
         ],
         "line-width": [
@@ -880,7 +1114,7 @@
             "<",
             [
               "get",
-              "elevation"
+              "ele"
             ],
             0
           ],
@@ -888,22 +1122,28 @@
             "concat",
             "MINUS",
             [
-              "get",
-              "elevation"
+              "to-string",
+              [
+                "get",
+                "ele"
+              ]
             ]
           ],
           [
             "==",
             [
               "get",
-              "elevation"
+              "ele"
             ],
             0
           ],
           "ZERO",
           [
-            "get",
-            "elevation"
+            "to-string",
+            [
+              "get",
+              "ele"
+            ]
           ]
         ],
         "text-font": [
@@ -938,234 +1178,6 @@
         "text-color": "rgba(168,131,143,1)",
         "text-halo-color": "rgba(38,38,38,0.6)",
         "text-halo-width": 1
-      }
-    },
-    {
-      "id": "elevationContour--snow--ice",
-      "type": "line",
-      "metadata": {
-        "feature:info": {
-          "feature:name": "Elevation Contour",
-          "feature:code": "CA010"
-        }
-      },
-      "source": "RBT",
-      "source-layer": "contours",
-      "minzoom": 9,
-      "filter": [
-        "all",
-        [
-          "==",
-          [
-            "get",
-            "is_ice"
-          ],
-          1
-        ],
-        [
-          "step",
-          [
-            "zoom"
-          ],
-          [
-            "in",
-            [
-              "get",
-              "index"
-            ],
-            [
-              "literal",
-              [
-                200,
-                400,
-                800
-              ]
-            ]
-          ],
-          11,
-          [
-            "in",
-            [
-              "get",
-              "index"
-            ],
-            [
-              "literal",
-              [
-                100,
-                200,
-                400,
-                800
-              ]
-            ]
-          ],
-          12,
-          [
-            "in",
-            [
-              "get",
-              "index"
-            ],
-            [
-              "literal",
-              [
-                50,
-                100,
-                200,
-                400,
-                800
-              ]
-            ]
-          ],
-          13,
-          [
-            "in",
-            [
-              "get",
-              "index"
-            ],
-            [
-              "literal",
-              [
-                20,
-                100,
-                200,
-                400,
-                800
-              ]
-            ]
-          ]
-        ]
-      ],
-      "layout": {
-        "visibility": "visible",
-        "line-join": "round",
-        "line-cap": "round"
-      },
-      "paint": {
-        "line-color": "rgba(124,161,191,1)",
-        "line-opacity": [
-          "step",
-          [
-            "zoom"
-          ],
-          [
-            "match",
-            [
-              "get",
-              "index"
-            ],
-            800,
-            1,
-            1
-          ],
-          11,
-          [
-            "match",
-            [
-              "get",
-              "index"
-            ],
-            [
-              400,
-              800
-            ],
-            1,
-            1
-          ],
-          12,
-          [
-            "match",
-            [
-              "get",
-              "index"
-            ],
-            [
-              200,
-              400,
-              800
-            ],
-            1,
-            1
-          ],
-          13,
-          [
-            "match",
-            [
-              "get",
-              "index"
-            ],
-            [
-              100,
-              200,
-              400,
-              800
-            ],
-            1,
-            1
-          ]
-        ],
-        "line-width": [
-          "step",
-          [
-            "zoom"
-          ],
-          [
-            "match",
-            [
-              "get",
-              "index"
-            ],
-            800,
-            0.6,
-            0.3
-          ],
-          11,
-          [
-            "match",
-            [
-              "get",
-              "index"
-            ],
-            [
-              400,
-              800
-            ],
-            0.6,
-            0.3
-          ],
-          12,
-          [
-            "match",
-            [
-              "get",
-              "index"
-            ],
-            [
-              200,
-              400,
-              800
-            ],
-            0.6,
-            0.3
-          ],
-          13,
-          [
-            "match",
-            [
-              "get",
-              "index"
-            ],
-            [
-              100,
-              200,
-              400,
-              800
-            ],
-            0.6,
-            0.3
-          ]
-        ]
       }
     },
     {
@@ -1262,7 +1274,13 @@
         "symbol-avoid-edges": true,
         "symbol-placement": "line",
         "symbol-spacing": 100,
-        "text-field": "{elevation}",
+        "text-field": [
+          "to-string",
+          [
+            "get",
+            "ele"
+          ]
+        ],
         "text-font": [
           "NGATopo_Cn_ita",
           "NotoSansItalic"
@@ -1561,8 +1579,16 @@
       "type": "fill",
       "metadata": {
         "feature:info": {
-          "feature:name": "Inland Waterbody",
-          "feature:code": "BH082"
+          "feature:name": [
+            "Inland Waterbody",
+            "River",
+            "Navigable Canal"
+          ],
+          "feature:code": [
+            "BH082",
+            "BH140",
+            "BH020"
+          ]
         }
       },
       "source": "RBT",
@@ -1577,8 +1603,16 @@
       "type": "line",
       "metadata": {
         "feature:info": {
-          "feature:name": "Inland Waterbody",
-          "feature:code": "BH082"
+          "feature:name": [
+            "Inland Waterbody",
+            "River",
+            "Navigable Canal"
+          ],
+          "feature:code": [
+            "BH082",
+            "BH140",
+            "BH020"
+          ]
         }
       },
       "source": "RBT",
@@ -1611,8 +1645,8 @@
       "type": "fill",
       "metadata": {
         "feature:info": {
-          "feature:name": "Inland Waterbody",
-          "feature:code": "BH082"
+          "feature:name": "Tidal Water",
+          "feature:code": "BA040"
         }
       },
       "source": "RBT",
@@ -1635,8 +1669,16 @@
       "type": "fill",
       "metadata": {
         "feature:info": {
-          "feature:name": "Inland Waterbody",
-          "feature:code": "BH082"
+          "feature:name": [
+            "Inland Waterbody",
+            "River",
+            "Navigable Canal"
+          ],
+          "feature:code": [
+            "BH082",
+            "BH140",
+            "BH020"
+          ]
         }
       },
       "source": "RBT",
@@ -1722,8 +1764,14 @@
       "type": "fill",
       "metadata": {
         "feature:info": {
-          "feature:name": "Reef",
-          "feature:code": "BD120"
+          "feature:name": [
+            "Reef",
+            "Rock Formation"
+          ],
+          "feature:code": [
+            "BD120",
+            "DB160"
+          ]
         }
       },
       "source": "RBT",
@@ -1832,7 +1880,7 @@
         "feature:info": {
           "feature:name": [
             "Bog",
-            "Cropland",
+            "Crop Land",
             "Forest",
             "Grassland",
             "Marsh",
@@ -1841,8 +1889,10 @@
             "Sand Dunes",
             "Swamp",
             "Brush",
-            "Tidal Water",
-            "Vineyard"
+            "Foreshore",
+            "Vineyard",
+            "Soil Surface Region",
+            "Thicket"
           ],
           "feature:code": [
             "BH015",
@@ -1855,8 +1905,10 @@
             "DB170",
             "ED020",
             "EB070",
-            "BA040",
-            "EA050"
+            "BA023",
+            "EA050",
+            "DA010",
+            "EB020"
           ]
         }
       },
@@ -2047,13 +2099,11 @@
           "feature:name": [
             "Bog",
             "Marsh",
-            "Rice Field",
             "Swamp"
           ],
           "feature:code": [
             "BH015",
             "ED010",
-            "BH135",
             "ED020"
           ]
         }
@@ -5072,23 +5122,6 @@
             true
           ],
           false
-        ],
-        [
-          "match",
-          [
-            "get",
-            "lifecycle_type"
-          ],
-          [
-            "intact",
-            "construction",
-            "demolished",
-            "destroyed",
-            "razed",
-            "removed"
-          ],
-          true,
-          false
         ]
       ],
       "layout": {
@@ -5109,10 +5142,7 @@
               "get",
               "lifecycle_type"
             ],
-            [
-              "intact",
-              "construction"
-            ],
+            "intact",
             "rgba(38,38,38,0.4)",
             "rgba(153,153,153,0.6)"
           ]
@@ -5220,23 +5250,6 @@
           "tunnel",
           true,
           false
-        ],
-        [
-          "match",
-          [
-            "get",
-            "lifecycle_type"
-          ],
-          [
-            "intact",
-            "construction",
-            "demolished",
-            "destroyed",
-            "razed",
-            "removed"
-          ],
-          true,
-          false
         ]
       ],
       "layout": {
@@ -5250,12 +5263,9 @@
             "get",
             "lifecycle_type"
           ],
-          [
-            "intact",
-            "construction"
-          ],
+          "intact",
           "rgba(153,153,153,1)",
-          "rgba(255,221,22,1)"
+          "rgba(200,178,90,1)"
         ],
         "line-dasharray": [
           3,
@@ -5280,6 +5290,12 @@
     {
       "id": "tunnel--pedestrian",
       "type": "line",
+      "metadata": {
+        "feature:info": {
+          "feature:name": "Tunnel",
+          "feature:code": "AQ130"
+        }
+      },
       "source": "RBT",
       "source-layer": "road_line",
       "minzoom": 13,
@@ -5304,23 +5320,6 @@
           "tunnel",
           true,
           false
-        ],
-        [
-          "match",
-          [
-            "get",
-            "lifecycle_type"
-          ],
-          [
-            "intact",
-            "construction",
-            "demolished",
-            "destroyed",
-            "razed",
-            "removed"
-          ],
-          true,
-          false
         ]
       ],
       "layout": {
@@ -5334,12 +5333,9 @@
             "get",
             "lifecycle_type"
           ],
-          [
-            "intact",
-            "construction"
-          ],
+          "intact",
           "rgba(153,153,153,1)",
-          "rgba(255,221,22,1)"
+          "rgba(200,178,90,1)"
         ],
         "line-dasharray": [
           0.3,
@@ -5452,23 +5448,6 @@
             true
           ],
           false
-        ],
-        [
-          "match",
-          [
-            "get",
-            "lifecycle_type"
-          ],
-          [
-            "intact",
-            "construction",
-            "demolished",
-            "destroyed",
-            "razed",
-            "removed"
-          ],
-          true,
-          false
         ]
       ],
       "layout": {
@@ -5514,12 +5493,9 @@
                 "get",
                 "lifecycle_type"
               ],
-              [
-                "intact",
-                "construction"
-              ],
+              "intact",
               "rgba(153,153,153,1)",
-              "rgba(255,221,22,1)"
+              "rgba(200,178,90,1)"
             ],
             [
               "match",
@@ -5527,12 +5503,9 @@
                 "get",
                 "lifecycle_type"
               ],
-              [
-                "intact",
-                "construction"
-              ],
+              "intact",
               "rgba(204,204,204,1)",
-              "rgba(255,221,22,1)"
+              "rgba(200,178,90,1)"
             ]
           ]
         ],
@@ -5995,8 +5968,8 @@
       "type": "line",
       "metadata": {
         "feature:info": {
-          "feature:name": "Road",
-          "feature:code": "AP030"
+          "feature:name": "Ford",
+          "feature:code": "BH070"
         }
       },
       "source": "RBT",
@@ -6005,17 +5978,12 @@
       "filter": [
         "all",
         [
-          "match",
+          "==",
           [
             "get",
             "lifecycle_type"
           ],
-          [
-            "intact",
-            "construction"
-          ],
-          true,
-          false
+          "intact"
         ],
         [
           "match",
@@ -6157,6 +6125,171 @@
       }
     },
     {
+      "id": "ford--notIntact--line",
+      "type": "line",
+      "metadata": {
+        "feature:info": {
+          "feature:name": "Ford",
+          "feature:code": "BH070"
+        }
+      },
+      "source": "RBT",
+      "source-layer": "road_line",
+      "minzoom": 11,
+      "filter": [
+        "all",
+        [
+          "!=",
+          [
+            "get",
+            "lifecycle_type"
+          ],
+          "intact"
+        ],
+        [
+          "match",
+          [
+            "get",
+            "subclass"
+          ],
+          "tertiary",
+          [
+            "step",
+            [
+              "zoom"
+            ],
+            false,
+            11,
+            true
+          ],
+          [
+            "residential",
+            "living_street",
+            "pedestrian",
+            "unclassified",
+            "service",
+            "road"
+          ],
+          [
+            "step",
+            [
+              "zoom"
+            ],
+            false,
+            13,
+            true
+          ],
+          [
+            "path",
+            "bridleway",
+            "footway",
+            "steps",
+            "cycleway",
+            "track"
+          ],
+          [
+            "step",
+            [
+              "zoom"
+            ],
+            false,
+            15,
+            true
+          ],
+          false
+        ],
+        [
+          "match",
+          [
+            "get",
+            "brunnel"
+          ],
+          "ford",
+          true,
+          false
+        ]
+      ],
+      "layout": {
+        "line-join": "round",
+        "visibility": "visible"
+      },
+      "paint": {
+        "line-color": "rgba(124,161,191,1)",
+        "line-dasharray": [
+          6.7,
+          1.3
+        ],
+        "line-gap-width": [
+          "interpolate",
+          [
+            "exponential",
+            1.3
+          ],
+          [
+            "zoom"
+          ],
+          11,
+          1,
+          14,
+          [
+            "match",
+            [
+              "get",
+              "subclass"
+            ],
+            "tertiary",
+            3,
+            [
+              "residential",
+              "living_street",
+              "pedestrian",
+              "unclassified",
+              "service",
+              "road"
+            ],
+            2,
+            0.5
+          ],
+          18,
+          [
+            "match",
+            [
+              "get",
+              "subclass"
+            ],
+            [
+              "tertiary",
+              "residential",
+              "living_street"
+            ],
+            12,
+            [
+              "pedestrian",
+              "unclassified",
+              "service",
+              "road"
+            ],
+            8,
+            6
+          ]
+        ],
+        "line-width": [
+          "interpolate",
+          [
+            "exponential",
+            1.3
+          ],
+          [
+            "zoom"
+          ],
+          13,
+          1,
+          18,
+          3
+        ]
+      }
+    },
+    {
       "id": "trail--line",
       "type": "line",
       "metadata": {
@@ -6190,23 +6323,6 @@
           "match",
           [
             "get",
-            "lifecycle_type"
-          ],
-          [
-            "intact",
-            "construction",
-            "demolished",
-            "destroyed",
-            "razed",
-            "removed"
-          ],
-          true,
-          false
-        ],
-        [
-          "match",
-          [
-            "get",
             "brunnel"
           ],
           [
@@ -6228,12 +6344,9 @@
             "get",
             "lifecycle_type"
           ],
-          [
-            "intact",
-            "construction"
-          ],
+          "intact",
           "rgba(153,153,153,1)",
-          "rgba(255,221,22,1)"
+          "rgba(200,178,90,1)"
         ],
         "line-dasharray": [
           9,
@@ -6260,7 +6373,7 @@
       "type": "line",
       "metadata": {
         "feature:info": {
-          "feature:name": "Track",
+          "feature:name": "Cart Track",
           "feature:code": "AP010"
         }
       },
@@ -6276,23 +6389,6 @@
             "subclass"
           ],
           "track",
-          true,
-          false
-        ],
-        [
-          "match",
-          [
-            "get",
-            "lifecycle_type"
-          ],
-          [
-            "intact",
-            "construction",
-            "demolished",
-            "destroyed",
-            "razed",
-            "removed"
-          ],
           true,
           false
         ],
@@ -6321,12 +6417,9 @@
             "get",
             "lifecycle_type"
           ],
-          [
-            "intact",
-            "construction"
-          ],
+          "intact",
           "rgba(153,153,153,1)",
-          "rgba(255,221,22,1)"
+          "rgba(200,178,90,1)"
         ],
         "line-dasharray": [
           20,
@@ -6399,19 +6492,12 @@
       "filter": [
         "all",
         [
-          "match",
+          "!=",
           [
             "get",
             "lifecycle_type"
           ],
-          [
-            "demolished",
-            "destroyed",
-            "razed",
-            "removed"
-          ],
-          true,
-          false
+          "intact"
         ],
         [
           "match",
@@ -6448,7 +6534,7 @@
         "visibility": "visible"
       },
       "paint": {
-        "line-color": "rgba(153,153,153,1)",
+        "line-color": "rgba(153, 153, 153, 1)",
         "line-dasharray": [
           10,
           2
@@ -6477,7 +6563,7 @@
             "zoom"
           ],
           14,
-          0.3,
+          0.2,
           18,
           1.6
         ]
@@ -6498,19 +6584,12 @@
       "filter": [
         "all",
         [
-          "match",
+          "!=",
           [
             "get",
             "lifecycle_type"
           ],
-          [
-            "demolished",
-            "destroyed",
-            "razed",
-            "removed"
-          ],
-          true,
-          false
+          "intact"
         ],
         [
           "match",
@@ -6574,7 +6653,7 @@
             "zoom"
           ],
           14,
-          0.6,
+          0.2,
           18,
           2
         ]
@@ -6595,19 +6674,12 @@
       "filter": [
         "all",
         [
-          "match",
+          "!=",
           [
             "get",
             "lifecycle_type"
           ],
-          [
-            "demolished",
-            "destroyed",
-            "razed",
-            "removed"
-          ],
-          true,
-          false
+          "intact"
         ],
         [
           "match",
@@ -6715,19 +6787,12 @@
       "filter": [
         "all",
         [
-          "match",
+          "!=",
           [
             "get",
             "lifecycle_type"
           ],
-          [
-            "demolished",
-            "destroyed",
-            "razed",
-            "removed"
-          ],
-          true,
-          false
+          "intact"
         ],
         [
           "match",
@@ -6822,19 +6887,12 @@
       "filter": [
         "all",
         [
-          "match",
+          "!=",
           [
             "get",
             "lifecycle_type"
           ],
-          [
-            "demolished",
-            "destroyed",
-            "razed",
-            "removed"
-          ],
-          true,
-          false
+          "intact"
         ],
         [
           "match",
@@ -6931,19 +6989,12 @@
       "filter": [
         "all",
         [
-          "match",
+          "!=",
           [
             "get",
             "lifecycle_type"
           ],
-          [
-            "demolished",
-            "destroyed",
-            "razed",
-            "removed"
-          ],
-          true,
-          false
+          "intact"
         ],
         [
           "match",
@@ -7040,19 +7091,12 @@
       "filter": [
         "all",
         [
-          "match",
+          "!=",
           [
             "get",
             "lifecycle_type"
           ],
-          [
-            "demolished",
-            "destroyed",
-            "razed",
-            "removed"
-          ],
-          true,
-          false
+          "intact"
         ],
         [
           "match",
@@ -7138,6 +7182,697 @@
       }
     },
     {
+      "id": "road--other--pedestrian--notIntact--line2",
+      "type": "line",
+      "metadata": {
+        "feature:info": {
+          "feature:name": "Road",
+          "feature:code": "AP030"
+        }
+      },
+      "source": "RBT",
+      "source-layer": "road_line",
+      "minzoom": 13,
+      "filter": [
+        "all",
+        [
+          "match",
+          [
+            "get",
+            "subclass"
+          ],
+          [
+            "pedestrian",
+            "unclassified",
+            "service",
+            "road"
+          ],
+          true,
+          false
+        ],
+        [
+          "match",
+          [
+            "get",
+            "brunnel"
+          ],
+          [
+            "bridge",
+            "tunnel"
+          ],
+          false,
+          true
+        ],
+        [
+          "!=",
+          [
+            "get",
+            "lifecycle_type"
+          ],
+          "intact"
+        ]
+      ],
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round",
+        "visibility": "visible"
+      },
+      "paint": {
+        "line-color": "rgba(200,178,90,1)",
+        "line-width": [
+          "interpolate",
+          [
+            "exponential",
+            1.3
+          ],
+          [
+            "zoom"
+          ],
+          13,
+          1,
+          14,
+          1.6,
+          18,
+          6
+        ]
+      }
+    },
+    {
+      "id": "road--pedestrian--notIntact--line3",
+      "type": "line",
+      "metadata": {
+        "feature:info": {
+          "feature:name": "Road",
+          "feature:code": "AP030"
+        }
+      },
+      "source": "RBT",
+      "source-layer": "road_line",
+      "minzoom": 13,
+      "filter": [
+        "all",
+        [
+          "match",
+          [
+            "get",
+            "subclass"
+          ],
+          "pedestrian",
+          true,
+          false
+        ],
+        [
+          "match",
+          [
+            "get",
+            "brunnel"
+          ],
+          [
+            "bridge",
+            "tunnel"
+          ],
+          false,
+          true
+        ],
+        [
+          "!=",
+          [
+            "get",
+            "lifecycle_type"
+          ],
+          "intact"
+        ]
+      ],
+      "layout": {
+        "line-cap": "butt",
+        "visibility": "visible"
+      },
+      "paint": {
+        "line-color": "rgba(153,153,153,1)",
+        "line-dasharray": [
+          0.3,
+          3
+        ],
+        "line-width": [
+          "interpolate",
+          [
+            "exponential",
+            1.3
+          ],
+          [
+            "zoom"
+          ],
+          13,
+          1,
+          18,
+          6
+        ]
+      }
+    },
+    {
+      "id": "road--street--notIntact--line2",
+      "type": "line",
+      "metadata": {
+        "feature:info": {
+          "feature:name": "Road",
+          "feature:code": "AP030"
+        }
+      },
+      "source": "RBT",
+      "source-layer": "road_line",
+      "minzoom": 12,
+      "filter": [
+        "all",
+        [
+          "match",
+          [
+            "get",
+            "subclass"
+          ],
+          [
+            "living_street",
+            "residential"
+          ],
+          true,
+          false
+        ],
+        [
+          "match",
+          [
+            "get",
+            "brunnel"
+          ],
+          "tunnel",
+          false,
+          "bridge",
+          [
+            "step",
+            [
+              "zoom"
+            ],
+            true,
+            13,
+            false
+          ],
+          true
+        ],
+        [
+          "!=",
+          [
+            "get",
+            "lifecycle_type"
+          ],
+          "intact"
+        ]
+      ],
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round",
+        "visibility": "visible"
+      },
+      "paint": {
+        "line-color": "rgba(200,178,90,1)",
+        "line-width": [
+          "interpolate",
+          [
+            "exponential",
+            1.3
+          ],
+          [
+            "zoom"
+          ],
+          12,
+          1,
+          14,
+          2.2,
+          18,
+          10
+        ]
+      }
+    },
+    {
+      "id": "road--link--notIntact--line2",
+      "type": "line",
+      "metadata": {
+        "feature:info": {
+          "feature:name": "Road",
+          "feature:code": "AP030"
+        }
+      },
+      "source": "RBT",
+      "source-layer": "road_line",
+      "minzoom": 11,
+      "filter": [
+        "all",
+        [
+          "match",
+          [
+            "get",
+            "subclass"
+          ],
+          [
+            "motorway_link",
+            "trunk_link",
+            "primary_link"
+          ],
+          true,
+          [
+            "secondary_link",
+            "tertiary_link"
+          ],
+          [
+            "step",
+            [
+              "zoom"
+            ],
+            false,
+            12,
+            true
+          ],
+          false
+        ],
+        [
+          "match",
+          [
+            "get",
+            "brunnel"
+          ],
+          "tunnel",
+          false,
+          "bridge",
+          [
+            "step",
+            [
+              "zoom"
+            ],
+            true,
+            13,
+            false
+          ],
+          true
+        ],
+        [
+          "!=",
+          [
+            "get",
+            "lifecycle_type"
+          ],
+          "intact"
+        ]
+      ],
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round",
+        "visibility": "visible"
+      },
+      "paint": {
+        "line-color": "rgba(200,178,90,1)",
+        "line-width": [
+          "interpolate",
+          [
+            "exponential",
+            1.3
+          ],
+          [
+            "zoom"
+          ],
+          12,
+          1,
+          18,
+          6
+        ]
+      }
+    },
+    {
+      "id": "road--1Lane--notIntact--line2",
+      "type": "line",
+      "metadata": {
+        "feature:info": {
+          "feature:name": "Road",
+          "feature:code": "AP030"
+        }
+      },
+      "source": "RBT",
+      "source-layer": "road_line",
+      "minzoom": 11,
+      "filter": [
+        "all",
+        [
+          "match",
+          [
+            "get",
+            "subclass"
+          ],
+          "tertiary",
+          true,
+          false
+        ],
+        [
+          "match",
+          [
+            "get",
+            "brunnel"
+          ],
+          [
+            "bridge",
+            "tunnel"
+          ],
+          false,
+          true
+        ],
+        [
+          "!=",
+          [
+            "get",
+            "lifecycle_type"
+          ],
+          "intact"
+        ]
+      ],
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round",
+        "visibility": "visible"
+      },
+      "paint": {
+        "line-color": "rgba(200,178,90,1)",
+        "line-width": [
+          "interpolate",
+          [
+            "exponential",
+            1.3
+          ],
+          [
+            "zoom"
+          ],
+          11,
+          1,
+          18,
+          6
+        ]
+      }
+    },
+    {
+      "id": "road--2or3Lanes--notIntact--line2",
+      "type": "line",
+      "metadata": {
+        "feature:info": {
+          "feature:name": "Road",
+          "feature:code": "AP030"
+        }
+      },
+      "source": "RBT",
+      "source-layer": "road_line",
+      "minzoom": 11,
+      "filter": [
+        "all",
+        [
+          "match",
+          [
+            "get",
+            "subclass"
+          ],
+          "secondary",
+          true,
+          false
+        ],
+        [
+          "match",
+          [
+            "get",
+            "brunnel"
+          ],
+          [
+            "bridge",
+            "tunnel"
+          ],
+          false,
+          true
+        ],
+        [
+          "!=",
+          [
+            "get",
+            "lifecycle_type"
+          ],
+          "intact"
+        ]
+      ],
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round",
+        "visibility": "visible"
+      },
+      "paint": {
+        "line-color": "rgba(200,178,90,1)",
+        "line-width": [
+          "interpolate",
+          [
+            "exponential",
+            1.3
+          ],
+          [
+            "zoom"
+          ],
+          9,
+          0.6,
+          10,
+          1,
+          18,
+          10
+        ]
+      }
+    },
+    {
+      "id": "road--4orMoreLanes--notIntact--line2",
+      "type": "line",
+      "metadata": {
+        "feature:info": {
+          "feature:name": "Road",
+          "feature:code": "AP030"
+        }
+      },
+      "source": "RBT",
+      "source-layer": "road_line",
+      "minzoom": 11,
+      "filter": [
+        "all",
+        [
+          "match",
+          [
+            "get",
+            "subclass"
+          ],
+          "primary",
+          true,
+          false
+        ],
+        [
+          "match",
+          [
+            "get",
+            "brunnel"
+          ],
+          [
+            "bridge",
+            "tunnel"
+          ],
+          [
+            "step",
+            [
+              "zoom"
+            ],
+            true,
+            9,
+            false
+          ],
+          true
+        ],
+        [
+          "!=",
+          [
+            "get",
+            "lifecycle_type"
+          ],
+          "intact"
+        ]
+      ],
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round",
+        "visibility": "visible"
+      },
+      "paint": {
+        "line-color": "rgba(200,178,90,1)",
+        "line-width": [
+          "interpolate",
+          [
+            "exponential",
+            1.3
+          ],
+          [
+            "zoom"
+          ],
+          8,
+          0.8,
+          10,
+          1.5,
+          18,
+          12
+        ]
+      }
+    },
+    {
+      "id": "road--divided--notIntact--line2",
+      "type": "line",
+      "metadata": {
+        "feature:info": {
+          "feature:name": "Road",
+          "feature:code": "AP030"
+        }
+      },
+      "source": "RBT",
+      "source-layer": "road_line",
+      "minzoom": 11,
+      "filter": [
+        "all",
+        [
+          "!=",
+          [
+            "get",
+            "lifecycle_type"
+          ],
+          "intact"
+        ],
+        [
+          "match",
+          [
+            "get",
+            "subclass"
+          ],
+          [
+            "motorway",
+            "trunk"
+          ],
+          true,
+          false
+        ],
+        [
+          "match",
+          [
+            "get",
+            "brunnel"
+          ],
+          [
+            "bridge",
+            "tunnel"
+          ],
+          false,
+          true
+        ]
+      ],
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round",
+        "visibility": "visible"
+      },
+      "paint": {
+        "line-color": "rgba(200,178,90,1)",
+        "line-width": [
+          "interpolate",
+          [
+            "exponential",
+            1.3
+          ],
+          [
+            "zoom"
+          ],
+          7,
+          0.8,
+          10,
+          3,
+          18,
+          20
+        ]
+      }
+    },
+    {
+      "id": "road--divided--notIntact--line3",
+      "type": "line",
+      "metadata": {
+        "feature:info": {
+          "feature:name": "Road",
+          "feature:code": "AP030"
+        }
+      },
+      "source": "RBT",
+      "source-layer": "road_line",
+      "minzoom": 11,
+      "filter": [
+        "all",
+        [
+          "!=",
+          [
+            "get",
+            "lifecycle_type"
+          ],
+          "intact"
+        ],
+        [
+          "match",
+          [
+            "get",
+            "subclass"
+          ],
+          [
+            "motorway",
+            "trunk"
+          ],
+          true,
+          false
+        ],
+        [
+          "match",
+          [
+            "get",
+            "brunnel"
+          ],
+          [
+            "bridge",
+            "tunnel"
+          ],
+          false,
+          true
+        ]
+      ],
+      "layout": {
+        "line-cap": "butt",
+        "line-join": "round",
+        "visibility": "visible"
+      },
+      "paint": {
+        "line-color": "rgba(153,153,153,1)",
+        "line-dasharray": [
+          10,
+          2
+        ],
+        "line-width": [
+          "interpolate",
+          [
+            "exponential",
+            1.3
+          ],
+          [
+            "zoom"
+          ],
+          11,
+          0.5,
+          18,
+          3
+        ]
+      }
+    },
+    {
       "id": "road--other--pedestrian--line1",
       "type": "line",
       "metadata": {
@@ -7167,17 +7902,12 @@
           false
         ],
         [
-          "match",
+          "==",
           [
             "get",
             "lifecycle_type"
           ],
-          [
-            "intact",
-            "construction"
-          ],
-          true,
-          false
+          "intact"
         ],
         [
           "match",
@@ -7271,17 +8001,12 @@
           false
         ],
         [
-          "match",
+          "==",
           [
             "get",
             "lifecycle_type"
           ],
-          [
-            "intact",
-            "construction"
-          ],
-          true,
-          false
+          "intact"
         ],
         [
           "match",
@@ -7380,23 +8105,6 @@
           "match",
           [
             "get",
-            "lifecycle_type"
-          ],
-          [
-            "intact",
-            "construction",
-            "demolished",
-            "destroyed",
-            "razed",
-            "removed"
-          ],
-          true,
-          false
-        ],
-        [
-          "match",
-          [
-            "get",
             "brunnel"
           ],
           [
@@ -7405,6 +8113,14 @@
           ],
           false,
           true
+        ],
+        [
+          "==",
+          [
+            "get",
+            "lifecycle_type"
+          ],
+          "intact"
         ]
       ],
       "layout": {
@@ -7413,19 +8129,7 @@
         "visibility": "visible"
       },
       "paint": {
-        "line-color": [
-          "match",
-          [
-            "get",
-            "lifecycle_type"
-          ],
-          [
-            "intact",
-            "construction"
-          ],
-          "rgba(47,52,59,1)",
-          "rgba(255,221,22,1)"
-        ],
+        "line-color": "rgba(47,52,59,1)",
         "line-width": [
           "interpolate",
           [
@@ -7447,6 +8151,12 @@
     {
       "id": "road--pedestrian--line3",
       "type": "line",
+      "metadata": {
+        "feature:info": {
+          "feature:name": "Road",
+          "feature:code": "AP030"
+        }
+      },
       "source": "RBT",
       "source-layer": "road_line",
       "minzoom": 13,
@@ -7466,23 +8176,6 @@
           "match",
           [
             "get",
-            "lifecycle_type"
-          ],
-          [
-            "intact",
-            "construction",
-            "demolished",
-            "destroyed",
-            "razed",
-            "removed"
-          ],
-          true,
-          false
-        ],
-        [
-          "match",
-          [
-            "get",
             "brunnel"
           ],
           [
@@ -7491,6 +8184,14 @@
           ],
           false,
           true
+        ],
+        [
+          "==",
+          [
+            "get",
+            "lifecycle_type"
+          ],
+          "intact"
         ]
       ],
       "layout": {
@@ -7550,23 +8251,6 @@
           "match",
           [
             "get",
-            "lifecycle_type"
-          ],
-          [
-            "intact",
-            "construction",
-            "demolished",
-            "destroyed",
-            "razed",
-            "removed"
-          ],
-          true,
-          false
-        ],
-        [
-          "match",
-          [
-            "get",
             "brunnel"
           ],
           "tunnel",
@@ -7582,6 +8266,14 @@
             false
           ],
           true
+        ],
+        [
+          "==",
+          [
+            "get",
+            "lifecycle_type"
+          ],
+          "intact"
         ]
       ],
       "layout": {
@@ -7590,19 +8282,7 @@
         "visibility": "visible"
       },
       "paint": {
-        "line-color": [
-          "match",
-          [
-            "get",
-            "lifecycle_type"
-          ],
-          [
-            "intact",
-            "construction"
-          ],
-          "rgba(47,52,59,1)",
-          "rgba(255,221,22,1)"
-        ],
+        "line-color": "rgba(47,52,59,1)",
         "line-width": [
           "interpolate",
           [
@@ -7661,17 +8341,12 @@
           false
         ],
         [
-          "match",
+          "==",
           [
             "get",
             "lifecycle_type"
           ],
-          [
-            "intact",
-            "construction"
-          ],
-          true,
-          false
+          "intact"
         ],
         [
           "match",
@@ -7754,17 +8429,12 @@
           false
         ],
         [
-          "match",
+          "==",
           [
             "get",
             "lifecycle_type"
           ],
-          [
-            "intact",
-            "construction"
-          ],
-          true,
-          false
+          "intact"
         ],
         [
           "match",
@@ -7858,17 +8528,12 @@
           false
         ],
         [
-          "match",
+          "==",
           [
             "get",
             "lifecycle_type"
           ],
-          [
-            "intact",
-            "construction"
-          ],
-          true,
-          false
+          "intact"
         ],
         [
           "match",
@@ -7955,17 +8620,12 @@
           false
         ],
         [
-          "match",
+          "==",
           [
             "get",
             "lifecycle_type"
           ],
-          [
-            "intact",
-            "construction"
-          ],
-          true,
-          false
+          "intact"
         ],
         [
           "match",
@@ -8061,17 +8721,8 @@
             "get",
             "lifecycle_type"
           ],
-          [
-            "intact",
-            "construction"
-          ],
+          "intact",
           true,
-          [
-            "demolished",
-            "destroyed",
-            "razed",
-            "removed"
-          ],
           [
             "step",
             [
@@ -8080,8 +8731,7 @@
             true,
             11,
             false
-          ],
-          false
+          ]
         ],
         [
           "match",
@@ -8179,17 +8829,8 @@
             "get",
             "lifecycle_type"
           ],
-          [
-            "intact",
-            "construction"
-          ],
+          "intact",
           true,
-          [
-            "demolished",
-            "destroyed",
-            "razed",
-            "removed"
-          ],
           [
             "step",
             [
@@ -8198,8 +8839,7 @@
             true,
             11,
             false
-          ],
-          false
+          ]
         ],
         [
           "match",
@@ -8308,17 +8948,8 @@
             "get",
             "lifecycle_type"
           ],
-          [
-            "intact",
-            "construction"
-          ],
+          "intact",
           true,
-          [
-            "demolished",
-            "destroyed",
-            "razed",
-            "removed"
-          ],
           [
             "step",
             [
@@ -8327,8 +8958,7 @@
             true,
             11,
             false
-          ],
-          false
+          ]
         ],
         [
           "match",
@@ -8441,23 +9071,6 @@
           "match",
           [
             "get",
-            "lifecycle_type"
-          ],
-          [
-            "intact",
-            "construction",
-            "demolished",
-            "destroyed",
-            "razed",
-            "removed"
-          ],
-          true,
-          false
-        ],
-        [
-          "match",
-          [
-            "get",
             "brunnel"
           ],
           "tunnel",
@@ -8473,6 +9086,14 @@
             false
           ],
           true
+        ],
+        [
+          "==",
+          [
+            "get",
+            "lifecycle_type"
+          ],
+          "intact"
         ]
       ],
       "layout": {
@@ -8481,19 +9102,7 @@
         "visibility": "visible"
       },
       "paint": {
-        "line-color": [
-          "match",
-          [
-            "get",
-            "lifecycle_type"
-          ],
-          [
-            "intact",
-            "construction"
-          ],
-          "rgba(168,131,143,1)",
-          "rgba(255,221,22,1)"
-        ],
+        "line-color": "rgba(168,131,143,1)",
         "line-width": [
           "interpolate",
           [
@@ -8538,23 +9147,6 @@
           "match",
           [
             "get",
-            "lifecycle_type"
-          ],
-          [
-            "intact",
-            "construction",
-            "demolished",
-            "destroyed",
-            "razed",
-            "removed"
-          ],
-          true,
-          false
-        ],
-        [
-          "match",
-          [
-            "get",
             "brunnel"
           ],
           [
@@ -8563,6 +9155,14 @@
           ],
           false,
           true
+        ],
+        [
+          "==",
+          [
+            "get",
+            "lifecycle_type"
+          ],
+          "intact"
         ]
       ],
       "layout": {
@@ -8571,19 +9171,7 @@
         "visibility": "visible"
       },
       "paint": {
-        "line-color": [
-          "match",
-          [
-            "get",
-            "lifecycle_type"
-          ],
-          [
-            "intact",
-            "construction"
-          ],
-          "rgba(168,131,143,1)",
-          "rgba(255,221,22,1)"
-        ],
+        "line-color": "rgba(168,131,143,1)",
         "line-width": [
           "interpolate",
           [
@@ -8628,23 +9216,6 @@
           "match",
           [
             "get",
-            "lifecycle_type"
-          ],
-          [
-            "intact",
-            "construction",
-            "demolished",
-            "destroyed",
-            "razed",
-            "removed"
-          ],
-          true,
-          false
-        ],
-        [
-          "match",
-          [
-            "get",
             "brunnel"
           ],
           [
@@ -8653,6 +9224,24 @@
           ],
           false,
           true
+        ],
+        [
+          "match",
+          [
+            "get",
+            "lifecycle_type"
+          ],
+          "intact",
+          true,
+          [
+            "step",
+            [
+              "zoom"
+            ],
+            true,
+            11,
+            false
+          ]
         ]
       ],
       "layout": {
@@ -8661,27 +9250,7 @@
         "visibility": "visible"
       },
       "paint": {
-        "line-color": [
-          "step",
-          [
-            "zoom"
-          ],
-          "rgba(168,131,143,1)",
-          11,
-          [
-            "match",
-            [
-              "get",
-              "lifecycle_type"
-            ],
-            [
-              "intact",
-              "construction"
-            ],
-            "rgba(168,131,143,1)",
-            "rgba(255,221,22,1)"
-          ]
-        ],
+        "line-color": "rgba(168,131,143,1)",
         "line-width": [
           "interpolate",
           [
@@ -8728,23 +9297,6 @@
           "match",
           [
             "get",
-            "lifecycle_type"
-          ],
-          [
-            "intact",
-            "construction",
-            "demolished",
-            "destroyed",
-            "razed",
-            "removed"
-          ],
-          true,
-          false
-        ],
-        [
-          "match",
-          [
-            "get",
             "brunnel"
           ],
           [
@@ -8761,6 +9313,24 @@
             false
           ],
           true
+        ],
+        [
+          "match",
+          [
+            "get",
+            "lifecycle_type"
+          ],
+          "intact",
+          true,
+          [
+            "step",
+            [
+              "zoom"
+            ],
+            true,
+            11,
+            false
+          ]
         ]
       ],
       "layout": {
@@ -8769,27 +9339,7 @@
         "visibility": "visible"
       },
       "paint": {
-        "line-color": [
-          "step",
-          [
-            "zoom"
-          ],
-          "rgba(168,131,143,1)",
-          11,
-          [
-            "match",
-            [
-              "get",
-              "lifecycle_type"
-            ],
-            [
-              "intact",
-              "construction"
-            ],
-            "rgba(168,131,143,1)",
-            "rgba(255,221,22,1)"
-          ]
-        ],
+        "line-color": "rgba(168,131,143,1)",
         "line-width": [
           "interpolate",
           [
@@ -8841,16 +9391,17 @@
             "get",
             "lifecycle_type"
           ],
-          [
-            "intact",
-            "construction",
-            "demolished",
-            "destroyed",
-            "razed",
-            "removed"
-          ],
+          "intact",
           true,
-          false
+          [
+            "step",
+            [
+              "zoom"
+            ],
+            true,
+            11,
+            false
+          ]
         ],
         [
           "match",
@@ -8887,21 +9438,7 @@
           ],
           "rgba(135,99,108,1)",
           8,
-          "rgba(168,131,143,1)",
-          11,
-          [
-            "match",
-            [
-              "get",
-              "lifecycle_type"
-            ],
-            [
-              "intact",
-              "construction"
-            ],
-            "rgba(168,131,143,1)",
-            "rgba(255,221,22,1)"
-          ]
+          "rgba(168,131,143,1)"
         ],
         "line-width": [
           "interpolate",
@@ -8973,17 +9510,12 @@
           false
         ],
         [
-          "match",
+          "==",
           [
             "get",
             "lifecycle_type"
           ],
-          [
-            "intact",
-            "construction"
-          ],
-          true,
-          false
+          "intact"
         ],
         [
           "match",
@@ -9068,17 +9600,12 @@
           false
         ],
         [
-          "match",
+          "==",
           [
             "get",
             "lifecycle_type"
           ],
-          [
-            "intact",
-            "construction"
-          ],
-          true,
-          false
+          "intact"
         ],
         [
           "match",
@@ -9156,17 +9683,12 @@
           false
         ],
         [
-          "match",
+          "==",
           [
             "get",
             "lifecycle_type"
           ],
-          [
-            "intact",
-            "construction"
-          ],
-          true,
-          false
+          "intact"
         ],
         [
           "match",
@@ -9246,17 +9768,12 @@
           false
         ],
         [
-          "match",
+          "==",
           [
             "get",
             "lifecycle_type"
           ],
-          [
-            "intact",
-            "construction"
-          ],
-          true,
-          false
+          "intact"
         ],
         [
           "match",
@@ -9339,17 +9856,12 @@
           false
         ],
         [
-          "match",
+          "==",
           [
             "get",
             "lifecycle_type"
           ],
-          [
-            "intact",
-            "construction"
-          ],
-          true,
-          false
+          "intact"
         ],
         [
           "match",
@@ -9395,89 +9907,6 @@
       }
     },
     {
-      "id": "road--divided--notIntact--line3",
-      "type": "line",
-      "metadata": {
-        "feature:info": {
-          "feature:name": "Road",
-          "feature:code": "AP030"
-        }
-      },
-      "source": "RBT",
-      "source-layer": "road_line",
-      "minzoom": 11,
-      "filter": [
-        "all",
-        [
-          "match",
-          [
-            "get",
-            "lifecycle_type"
-          ],
-          [
-            "demolished",
-            "destroyed",
-            "razed",
-            "removed"
-          ],
-          true,
-          false
-        ],
-        [
-          "match",
-          [
-            "get",
-            "subclass"
-          ],
-          [
-            "motorway",
-            "trunk"
-          ],
-          true,
-          false
-        ],
-        [
-          "match",
-          [
-            "get",
-            "brunnel"
-          ],
-          [
-            "bridge",
-            "tunnel"
-          ],
-          false,
-          true
-        ]
-      ],
-      "layout": {
-        "line-cap": "butt",
-        "line-join": "round",
-        "visibility": "visible"
-      },
-      "paint": {
-        "line-color": "rgba(153,153,153,1)",
-        "line-dasharray": [
-          10,
-          2
-        ],
-        "line-width": [
-          "interpolate",
-          [
-            "exponential",
-            1.3
-          ],
-          [
-            "zoom"
-          ],
-          11,
-          0.5,
-          18,
-          3
-        ]
-      }
-    },
-    {
       "id": "road--divided--line3",
       "type": "line",
       "metadata": {
@@ -9505,17 +9934,12 @@
           false
         ],
         [
-          "match",
+          "==",
           [
             "get",
             "lifecycle_type"
           ],
-          [
-            "intact",
-            "construction"
-          ],
-          true,
-          false
+          "intact"
         ],
         [
           "match",
@@ -9603,17 +10027,8 @@
             "get",
             "lifecycle_type"
           ],
-          [
-            "intact",
-            "construction"
-          ],
+          "intact",
           true,
-          [
-            "demolished",
-            "destroyed",
-            "razed",
-            "removed"
-          ],
           [
             "step",
             [
@@ -9622,8 +10037,7 @@
             true,
             11,
             false
-          ],
-          false
+          ]
         ],
         [
           "match",
@@ -11756,19 +12170,12 @@
       "filter": [
         "all",
         [
-          "match",
+          "!=",
           [
             "get",
             "lifecycle_type"
           ],
-          [
-            "demolished",
-            "destroyed",
-            "razed",
-            "removed"
-          ],
-          true,
-          false
+          "intact"
         ],
         [
           "match",
@@ -11862,19 +12269,12 @@
       "filter": [
         "all",
         [
-          "match",
+          "!=",
           [
             "get",
             "lifecycle_type"
           ],
-          [
-            "demolished",
-            "destroyed",
-            "razed",
-            "removed"
-          ],
-          true,
-          false
+          "intact"
         ],
         [
           "match",
@@ -11956,19 +12356,12 @@
       "filter": [
         "all",
         [
-          "match",
+          "!=",
           [
             "get",
             "lifecycle_type"
           ],
-          [
-            "demolished",
-            "destroyed",
-            "razed",
-            "removed"
-          ],
-          true,
-          false
+          "intact"
         ],
         [
           "match",
@@ -12053,19 +12446,12 @@
       "filter": [
         "all",
         [
-          "match",
+          "!=",
           [
             "get",
             "lifecycle_type"
           ],
-          [
-            "demolished",
-            "destroyed",
-            "razed",
-            "removed"
-          ],
-          true,
-          false
+          "intact"
         ],
         [
           "match",
@@ -12144,19 +12530,12 @@
       "filter": [
         "all",
         [
-          "match",
+          "!=",
           [
             "get",
             "lifecycle_type"
           ],
-          [
-            "demolished",
-            "destroyed",
-            "razed",
-            "removed"
-          ],
-          true,
-          false
+          "intact"
         ],
         [
           "match",
@@ -12185,7 +12564,7 @@
         "visibility": "visible"
       },
       "paint": {
-        "line-color": "rgba(153,153,153,1)",
+        "line-color": "rgba(153, 153, 153, 1)",
         "line-dasharray": [
           5,
           1
@@ -12237,19 +12616,12 @@
       "filter": [
         "all",
         [
-          "match",
+          "!=",
           [
             "get",
             "lifecycle_type"
           ],
-          [
-            "demolished",
-            "destroyed",
-            "razed",
-            "removed"
-          ],
-          true,
-          false
+          "intact"
         ],
         [
           "match",
@@ -12330,19 +12702,12 @@
       "filter": [
         "all",
         [
-          "match",
+          "!=",
           [
             "get",
             "lifecycle_type"
           ],
-          [
-            "demolished",
-            "destroyed",
-            "razed",
-            "removed"
-          ],
-          true,
-          false
+          "intact"
         ],
         [
           "match",
@@ -12412,7 +12777,83 @@
       }
     },
     {
-      "id": "bridge--trail",
+      "id": "bridge--trail--notIntact",
+      "type": "line",
+      "metadata": {
+        "feature:info": {
+          "feature:name": "Bridge",
+          "feature:code": "AQ040"
+        }
+      },
+      "source": "RBT",
+      "source-layer": "road_line",
+      "minzoom": 15,
+      "filter": [
+        "all",
+        [
+          "!=",
+          [
+            "get",
+            "lifecycle_type"
+          ],
+          "intact"
+        ],
+        [
+          "match",
+          [
+            "get",
+            "brunnel"
+          ],
+          "bridge",
+          true,
+          false
+        ],
+        [
+          "match",
+          [
+            "get",
+            "subclass"
+          ],
+          [
+            "path",
+            "bridleway",
+            "footway",
+            "steps",
+            "cycleway"
+          ],
+          true,
+          false
+        ]
+      ],
+      "layout": {
+        "line-cap": "butt",
+        "line-join": "round",
+        "visibility": "visible"
+      },
+      "paint": {
+        "line-color": "rgba(200,178,90,1)",
+        "line-dasharray": [
+          3,
+          1
+        ],
+        "line-width": [
+          "interpolate",
+          [
+            "exponential",
+            1.3
+          ],
+          [
+            "zoom"
+          ],
+          15,
+          1.5,
+          18,
+          3
+        ]
+      }
+    },
+    {
+      "id": "bridge--track--notIntact",
       "type": "line",
       "metadata": {
         "feature:info": {
@@ -12441,12 +12882,561 @@
             "get",
             "subclass"
           ],
+          "track",
+          true,
+          false
+        ],
+        [
+          "!=",
           [
-            "path",
-            "bridleway",
-            "footway",
-            "steps",
-            "cycleway"
+            "get",
+            "lifecycle_type"
+          ],
+          "intact"
+        ]
+      ],
+      "layout": {
+        "line-cap": "butt",
+        "line-join": "round",
+        "visibility": "visible"
+      },
+      "paint": {
+        "line-color": "rgba(200,178,90,1)",
+        "line-dasharray": [
+          20,
+          2.5
+        ],
+        "line-width": [
+          "interpolate",
+          [
+            "exponential",
+            1.3
+          ],
+          [
+            "zoom"
+          ],
+          15,
+          0.8,
+          18,
+          1.2
+        ]
+      }
+    },
+    {
+      "id": "bridge--other--pedestrian--notIntact--line2",
+      "type": "line",
+      "metadata": {
+        "feature:info": {
+          "feature:name": "Bridge",
+          "feature:code": "AQ040"
+        }
+      },
+      "source": "RBT",
+      "source-layer": "road_line",
+      "minzoom": 13,
+      "filter": [
+        "all",
+        [
+          "match",
+          [
+            "get",
+            "brunnel"
+          ],
+          "bridge",
+          true,
+          false
+        ],
+        [
+          "match",
+          [
+            "get",
+            "subclass"
+          ],
+          [
+            "pedestrian",
+            "unclassified",
+            "service",
+            "road"
+          ],
+          true,
+          false
+        ],
+        [
+          "!=",
+          [
+            "get",
+            "lifecycle_type"
+          ],
+          "intact"
+        ]
+      ],
+      "layout": {
+        "line-cap": "butt",
+        "line-join": "round",
+        "visibility": "visible"
+      },
+      "paint": {
+        "line-color": "rgba(200,178,90,1)",
+        "line-width": [
+          "interpolate",
+          [
+            "exponential",
+            1.3
+          ],
+          [
+            "zoom"
+          ],
+          13,
+          1,
+          18,
+          6
+        ]
+      }
+    },
+    {
+      "id": "bridge--pedestrian--notIntact--line3",
+      "type": "line",
+      "metadata": {
+        "feature:info": {
+          "feature:name": "Bridge",
+          "feature:code": "AQ040"
+        }
+      },
+      "source": "RBT",
+      "source-layer": "road_line",
+      "minzoom": 13,
+      "filter": [
+        "all",
+        [
+          "match",
+          [
+            "get",
+            "subclass"
+          ],
+          "pedestrian",
+          true,
+          false
+        ],
+        [
+          "match",
+          [
+            "get",
+            "brunnel"
+          ],
+          "bridge",
+          true,
+          false
+        ],
+        [
+          "!=",
+          [
+            "get",
+            "lifecycle_type"
+          ],
+          "intact"
+        ]
+      ],
+      "layout": {
+        "line-cap": "butt",
+        "visibility": "visible"
+      },
+      "paint": {
+        "line-color": "rgba(153,153,153,1)",
+        "line-dasharray": [
+          0.3,
+          3
+        ],
+        "line-width": [
+          "interpolate",
+          [
+            "exponential",
+            1.3
+          ],
+          [
+            "zoom"
+          ],
+          13,
+          1,
+          18,
+          6
+        ]
+      }
+    },
+    {
+      "id": "bridge--street--notIntact--line2",
+      "type": "line",
+      "metadata": {
+        "feature:info": {
+          "feature:name": "Bridge",
+          "feature:code": "AQ040"
+        }
+      },
+      "source": "RBT",
+      "source-layer": "road_line",
+      "minzoom": 13,
+      "filter": [
+        "all",
+        [
+          "match",
+          [
+            "get",
+            "brunnel"
+          ],
+          "bridge",
+          true,
+          false
+        ],
+        [
+          "match",
+          [
+            "get",
+            "subclass"
+          ],
+          [
+            "living_street",
+            "residential"
+          ],
+          true,
+          false
+        ],
+        [
+          "!=",
+          [
+            "get",
+            "lifecycle_type"
+          ],
+          "intact"
+        ]
+      ],
+      "layout": {
+        "line-cap": "butt",
+        "line-join": "round",
+        "visibility": "visible"
+      },
+      "paint": {
+        "line-color": "rgba(200,178,90,1)",
+        "line-opacity": [
+          "step",
+          [
+            "zoom"
+          ],
+          1,
+          14,
+          1
+        ],
+        "line-width": [
+          "interpolate",
+          [
+            "exponential",
+            1.3
+          ],
+          [
+            "zoom"
+          ],
+          12,
+          1,
+          18,
+          10
+        ]
+      }
+    },
+    {
+      "id": "bridge--link--notIntact--line2",
+      "type": "line",
+      "metadata": {
+        "feature:info": {
+          "feature:name": "Bridge",
+          "feature:code": "AQ040"
+        }
+      },
+      "source": "RBT",
+      "source-layer": "road_line",
+      "minzoom": 13,
+      "filter": [
+        "all",
+        [
+          "match",
+          [
+            "get",
+            "brunnel"
+          ],
+          "bridge",
+          true,
+          false
+        ],
+        [
+          "match",
+          [
+            "get",
+            "subclass"
+          ],
+          [
+            "motorway_link",
+            "trunk_link",
+            "primary_link",
+            "secondary_link",
+            "tertiary_link"
+          ],
+          true,
+          false
+        ],
+        [
+          "!=",
+          [
+            "get",
+            "lifecycle_type"
+          ],
+          "intact"
+        ]
+      ],
+      "layout": {
+        "line-cap": "butt",
+        "line-join": "round",
+        "visibility": "visible"
+      },
+      "paint": {
+        "line-color": "rgba(200,178,90,1)",
+        "line-width": [
+          "interpolate",
+          [
+            "exponential",
+            1.3
+          ],
+          [
+            "zoom"
+          ],
+          12,
+          1,
+          18,
+          6
+        ]
+      }
+    },
+    {
+      "id": "bridge--1Lane--notIntact--line2",
+      "type": "line",
+      "metadata": {
+        "feature:info": {
+          "feature:name": "Bridge",
+          "feature:code": "AQ040"
+        }
+      },
+      "source": "RBT",
+      "source-layer": "road_line",
+      "minzoom": 11,
+      "filter": [
+        "all",
+        [
+          "match",
+          [
+            "get",
+            "brunnel"
+          ],
+          "bridge",
+          true,
+          false
+        ],
+        [
+          "match",
+          [
+            "get",
+            "subclass"
+          ],
+          "tertiary",
+          true,
+          false
+        ],
+        [
+          "!=",
+          [
+            "get",
+            "lifecycle_type"
+          ],
+          "intact"
+        ]
+      ],
+      "layout": {
+        "line-cap": "butt",
+        "line-join": "round",
+        "visibility": "visible"
+      },
+      "paint": {
+        "line-color": "rgba(200,178,90,1)",
+        "line-width": [
+          "interpolate",
+          [
+            "exponential",
+            1.3
+          ],
+          [
+            "zoom"
+          ],
+          11,
+          1,
+          18,
+          6
+        ]
+      }
+    },
+    {
+      "id": "bridge--2or3Lanes--notIntact--line2",
+      "type": "line",
+      "metadata": {
+        "feature:info": {
+          "feature:name": "Bridge",
+          "feature:code": "AQ040"
+        }
+      },
+      "source": "RBT",
+      "source-layer": "road_line",
+      "minzoom": 11,
+      "filter": [
+        "all",
+        [
+          "match",
+          [
+            "get",
+            "brunnel"
+          ],
+          "bridge",
+          true,
+          false
+        ],
+        [
+          "match",
+          [
+            "get",
+            "subclass"
+          ],
+          "secondary",
+          true,
+          false
+        ],
+        [
+          "!=",
+          [
+            "get",
+            "lifecycle_type"
+          ],
+          "intact"
+        ]
+      ],
+      "layout": {
+        "line-cap": "butt",
+        "line-join": "round",
+        "visibility": "visible"
+      },
+      "paint": {
+        "line-color": "rgba(200,178,90,1)",
+        "line-width": [
+          "interpolate",
+          [
+            "exponential",
+            1.3
+          ],
+          [
+            "zoom"
+          ],
+          9,
+          0.6,
+          10,
+          1,
+          18,
+          10
+        ]
+      }
+    },
+    {
+      "id": "bridge--4orMoreLanes--notIntact--line2",
+      "type": "line",
+      "metadata": {
+        "feature:info": {
+          "feature:name": "Bridge",
+          "feature:code": "AQ040"
+        }
+      },
+      "source": "RBT",
+      "source-layer": "road_line",
+      "minzoom": 11,
+      "filter": [
+        "all",
+        [
+          "match",
+          [
+            "get",
+            "subclass"
+          ],
+          "primary",
+          true,
+          false
+        ],
+        [
+          "match",
+          [
+            "get",
+            "brunnel"
+          ],
+          "bridge",
+          true,
+          false
+        ],
+        [
+          "!=",
+          [
+            "get",
+            "lifecycle_type"
+          ],
+          "intact"
+        ]
+      ],
+      "layout": {
+        "line-cap": "butt",
+        "line-join": "round",
+        "visibility": "visible"
+      },
+      "paint": {
+        "line-color": "rgba(200,178,90,1)",
+        "line-width": [
+          "interpolate",
+          [
+            "exponential",
+            1.3
+          ],
+          [
+            "zoom"
+          ],
+          8,
+          0.75,
+          10,
+          1.5,
+          18,
+          12
+        ]
+      }
+    },
+    {
+      "id": "bridge--divided--notIntact--line2",
+      "type": "line",
+      "metadata": {
+        "feature:info": {
+          "feature:name": "Bridge",
+          "feature:code": "AQ040"
+        }
+      },
+      "source": "RBT",
+      "source-layer": "road_line",
+      "minzoom": 11,
+      "filter": [
+        "all",
+        [
+          "match",
+          [
+            "get",
+            "subclass"
+          ],
+          [
+            "motorway",
+            "trunk"
           ],
           true,
           false
@@ -12455,15 +13445,163 @@
           "match",
           [
             "get",
+            "brunnel"
+          ],
+          "bridge",
+          true,
+          false
+        ],
+        [
+          "!=",
+          [
+            "get",
             "lifecycle_type"
           ],
+          "intact"
+        ]
+      ],
+      "layout": {
+        "line-cap": "butt",
+        "line-join": "round",
+        "visibility": "visible"
+      },
+      "paint": {
+        "line-color": "rgba(200,178,90,1)",
+        "line-width": [
+          "interpolate",
           [
-            "intact",
-            "construction",
-            "demolished",
-            "destroyed",
-            "razed",
-            "removed"
+            "exponential",
+            1.3
+          ],
+          [
+            "zoom"
+          ],
+          7,
+          0.5,
+          10,
+          3,
+          18,
+          20
+        ]
+      }
+    },
+    {
+      "id": "bridge--divided--notIntact--line3",
+      "type": "line",
+      "metadata": {
+        "feature:info": {
+          "feature:name": "Bridge",
+          "feature:code": "AQ040"
+        }
+      },
+      "source": "RBT",
+      "source-layer": "road_line",
+      "minzoom": 11,
+      "filter": [
+        "all",
+        [
+          "match",
+          [
+            "get",
+            "subclass"
+          ],
+          [
+            "motorway",
+            "trunk"
+          ],
+          true,
+          false
+        ],
+        [
+          "match",
+          [
+            "get",
+            "brunnel"
+          ],
+          "bridge",
+          true,
+          false
+        ],
+        [
+          "!=",
+          [
+            "get",
+            "lifecycle_type"
+          ],
+          "intact"
+        ]
+      ],
+      "layout": {
+        "line-cap": "butt",
+        "line-join": "round",
+        "visibility": "visible"
+      },
+      "paint": {
+        "line-color": "rgba(153,153,153,1)",
+        "line-dasharray": [
+          10,
+          2
+        ],
+        "line-width": [
+          "interpolate",
+          [
+            "exponential",
+            1.3
+          ],
+          [
+            "zoom"
+          ],
+          11,
+          0.5,
+          18,
+          3
+        ]
+      }
+    },
+    {
+      "id": "bridge--trail",
+      "type": "line",
+      "metadata": {
+        "feature:info": {
+          "feature:name": "Bridge",
+          "feature:code": "AQ040"
+        }
+      },
+      "source": "RBT",
+      "source-layer": "road_line",
+      "minzoom": 15,
+      "filter": [
+        "all",
+        [
+          "==",
+          [
+            "get",
+            "lifecycle_type"
+          ],
+          "intact"
+        ],
+        [
+          "match",
+          [
+            "get",
+            "brunnel"
+          ],
+          "bridge",
+          true,
+          false
+        ],
+        [
+          "match",
+          [
+            "get",
+            "subclass"
+          ],
+          [
+            "path",
+            "bridleway",
+            "footway",
+            "steps",
+            "cycleway"
           ],
           true,
           false
@@ -12475,19 +13613,7 @@
         "visibility": "visible"
       },
       "paint": {
-        "line-color": [
-          "match",
-          [
-            "get",
-            "lifecycle_type"
-          ],
-          [
-            "intact",
-            "construction"
-          ],
-          "rgba(153,153,153,1)",
-          "rgba(255,221,22,1)"
-        ],
+        "line-color": "rgba(153,153,153,1)",
         "line-width": [
           "interpolate",
           [
@@ -12554,17 +13680,12 @@
           false
         ],
         [
-          "match",
+          "==",
           [
             "get",
             "lifecycle_type"
           ],
-          [
-            "intact",
-            "construction"
-          ],
-          true,
-          false
+          "intact"
         ]
       ],
       "layout": {
@@ -12642,17 +13763,12 @@
           false
         ],
         [
-          "match",
+          "==",
           [
             "get",
             "lifecycle_type"
           ],
-          [
-            "intact",
-            "construction"
-          ],
-          true,
-          false
+          "intact"
         ]
       ],
       "layout": {
@@ -12727,21 +13843,12 @@
           false
         ],
         [
-          "match",
+          "==",
           [
             "get",
             "lifecycle_type"
           ],
-          [
-            "intact",
-            "construction",
-            "demolished",
-            "destroyed",
-            "razed",
-            "removed"
-          ],
-          true,
-          false
+          "intact"
         ]
       ],
       "layout": {
@@ -12750,19 +13857,7 @@
         "visibility": "visible"
       },
       "paint": {
-        "line-color": [
-          "match",
-          [
-            "get",
-            "lifecycle_type"
-          ],
-          [
-            "intact",
-            "construction"
-          ],
-          "rgba(153,153,153,1)",
-          "rgba(255,221,22,1)"
-        ],
+        "line-color": "rgba(153,153,153,1)",
         "line-dasharray": [
           20,
           2.5
@@ -12823,21 +13918,12 @@
           false
         ],
         [
-          "match",
+          "==",
           [
             "get",
             "lifecycle_type"
           ],
-          [
-            "intact",
-            "construction",
-            "demolished",
-            "destroyed",
-            "razed",
-            "removed"
-          ],
-          true,
-          false
+          "intact"
         ]
       ],
       "layout": {
@@ -12846,19 +13932,7 @@
         "visibility": "visible"
       },
       "paint": {
-        "line-color": [
-          "match",
-          [
-            "get",
-            "lifecycle_type"
-          ],
-          [
-            "intact",
-            "construction"
-          ],
-          "rgba(53,58,66,1)",
-          "rgba(255,221,22,1)"
-        ],
+        "line-color": "rgba(53,58,66,1)",
         "line-width": [
           "interpolate",
           [
@@ -12878,6 +13952,12 @@
     {
       "id": "bridge--pedestrian--line3",
       "type": "line",
+      "metadata": {
+        "feature:info": {
+          "feature:name": "Bridge",
+          "feature:code": "AQ040"
+        }
+      },
       "source": "RBT",
       "source-layer": "road_line",
       "minzoom": 13,
@@ -12904,21 +13984,12 @@
           false
         ],
         [
-          "match",
+          "==",
           [
             "get",
             "lifecycle_type"
           ],
-          [
-            "intact",
-            "construction",
-            "demolished",
-            "destroyed",
-            "razed",
-            "removed"
-          ],
-          true,
-          false
+          "intact"
         ]
       ],
       "layout": {
@@ -12985,21 +14056,12 @@
           false
         ],
         [
-          "match",
+          "==",
           [
             "get",
             "lifecycle_type"
           ],
-          [
-            "intact",
-            "construction",
-            "demolished",
-            "destroyed",
-            "razed",
-            "removed"
-          ],
-          true,
-          false
+          "intact"
         ]
       ],
       "layout": {
@@ -13008,19 +14070,7 @@
         "visibility": "visible"
       },
       "paint": {
-        "line-color": [
-          "match",
-          [
-            "get",
-            "lifecycle_type"
-          ],
-          [
-            "intact",
-            "construction"
-          ],
-          "rgba(53,58,66,1)",
-          "rgba(255,221,22,1)"
-        ],
+        "line-color": "rgba(53,58,66,1)",
         "line-opacity": [
           "step",
           [
@@ -13087,17 +14137,12 @@
           false
         ],
         [
-          "match",
+          "==",
           [
             "get",
             "lifecycle_type"
           ],
-          [
-            "intact",
-            "construction"
-          ],
-          true,
-          false
+          "intact"
         ]
       ],
       "layout": {
@@ -13172,17 +14217,12 @@
           false
         ],
         [
-          "match",
+          "==",
           [
             "get",
             "lifecycle_type"
           ],
-          [
-            "intact",
-            "construction"
-          ],
-          true,
-          false
+          "intact"
         ]
       ],
       "layout": {
@@ -13262,17 +14302,8 @@
             "get",
             "lifecycle_type"
           ],
-          [
-            "intact",
-            "construction"
-          ],
+          "intact",
           true,
-          [
-            "demolished",
-            "destroyed",
-            "razed",
-            "removed"
-          ],
           [
             "step",
             [
@@ -13281,8 +14312,7 @@
             true,
             11,
             false
-          ],
-          false
+          ]
         ]
       ],
       "layout": {
@@ -13364,17 +14394,8 @@
             "get",
             "lifecycle_type"
           ],
-          [
-            "intact",
-            "construction"
-          ],
+          "intact",
           true,
-          [
-            "demolished",
-            "destroyed",
-            "razed",
-            "removed"
-          ],
           [
             "step",
             [
@@ -13383,8 +14404,7 @@
             true,
             11,
             false
-          ],
-          false
+          ]
         ]
       ],
       "layout": {
@@ -13469,17 +14489,8 @@
             "get",
             "lifecycle_type"
           ],
-          [
-            "intact",
-            "construction"
-          ],
+          "intact",
           true,
-          [
-            "demolished",
-            "destroyed",
-            "razed",
-            "removed"
-          ],
           [
             "step",
             [
@@ -13488,8 +14499,7 @@
             true,
             11,
             false
-          ],
-          false
+          ]
         ]
       ],
       "layout": {
@@ -13572,21 +14582,12 @@
           false
         ],
         [
-          "match",
+          "==",
           [
             "get",
             "lifecycle_type"
           ],
-          [
-            "intact",
-            "construction",
-            "demolished",
-            "destroyed",
-            "razed",
-            "removed"
-          ],
-          true,
-          false
+          "intact"
         ]
       ],
       "layout": {
@@ -13595,19 +14596,7 @@
         "visibility": "visible"
       },
       "paint": {
-        "line-color": [
-          "match",
-          [
-            "get",
-            "lifecycle_type"
-          ],
-          [
-            "intact",
-            "construction"
-          ],
-          "rgba(135,99,108,1)",
-          "rgba(255,221,22,1)"
-        ],
+        "line-color": "rgba(135,99,108,1)",
         "line-width": [
           "interpolate",
           [
@@ -13659,21 +14648,12 @@
           false
         ],
         [
-          "match",
+          "==",
           [
             "get",
             "lifecycle_type"
           ],
-          [
-            "intact",
-            "construction",
-            "demolished",
-            "destroyed",
-            "razed",
-            "removed"
-          ],
-          true,
-          false
+          "intact"
         ]
       ],
       "layout": {
@@ -13682,19 +14662,7 @@
         "visibility": "visible"
       },
       "paint": {
-        "line-color": [
-          "match",
-          [
-            "get",
-            "lifecycle_type"
-          ],
-          [
-            "intact",
-            "construction"
-          ],
-          "rgba(135,99,108,1)",
-          "rgba(255,221,22,1)"
-        ],
+        "line-color": "rgba(135,99,108,1)",
         "line-width": [
           "interpolate",
           [
@@ -13751,16 +14719,17 @@
             "get",
             "lifecycle_type"
           ],
-          [
-            "intact",
-            "construction",
-            "demolished",
-            "destroyed",
-            "razed",
-            "removed"
-          ],
+          "intact",
           true,
-          false
+          [
+            "step",
+            [
+              "zoom"
+            ],
+            true,
+            11,
+            false
+          ]
         ]
       ],
       "layout": {
@@ -13769,27 +14738,7 @@
         "visibility": "visible"
       },
       "paint": {
-        "line-color": [
-          "step",
-          [
-            "zoom"
-          ],
-          "rgba(135,99,108,1)",
-          11,
-          [
-            "match",
-            [
-              "get",
-              "lifecycle_type"
-            ],
-            [
-              "intact",
-              "construction"
-            ],
-            "rgba(135,99,108,1)",
-            "rgba(255,221,22,1)"
-          ]
-        ],
+        "line-color": "rgba(135,99,108,1)",
         "line-width": [
           "interpolate",
           [
@@ -13848,16 +14797,17 @@
             "get",
             "lifecycle_type"
           ],
-          [
-            "intact",
-            "construction",
-            "demolished",
-            "destroyed",
-            "razed",
-            "removed"
-          ],
+          "intact",
           true,
-          false
+          [
+            "step",
+            [
+              "zoom"
+            ],
+            true,
+            11,
+            false
+          ]
         ]
       ],
       "layout": {
@@ -13866,27 +14816,7 @@
         "visibility": "visible"
       },
       "paint": {
-        "line-color": [
-          "step",
-          [
-            "zoom"
-          ],
-          "rgba(135,99,108,1)",
-          11,
-          [
-            "match",
-            [
-              "get",
-              "lifecycle_type"
-            ],
-            [
-              "intact",
-              "construction"
-            ],
-            "rgba(135,99,108,1)",
-            "rgba(255,221,22,1)"
-          ]
-        ],
+        "line-color": "rgba(135,99,108,1)",
         "line-width": [
           "interpolate",
           [
@@ -13948,16 +14878,17 @@
             "get",
             "lifecycle_type"
           ],
-          [
-            "intact",
-            "construction",
-            "demolished",
-            "destroyed",
-            "razed",
-            "removed"
-          ],
+          "intact",
           true,
-          false
+          [
+            "step",
+            [
+              "zoom"
+            ],
+            true,
+            11,
+            false
+          ]
         ]
       ],
       "layout": {
@@ -13966,27 +14897,7 @@
         "visibility": "visible"
       },
       "paint": {
-        "line-color": [
-          "step",
-          [
-            "zoom"
-          ],
-          "rgba(135,99,108,1)",
-          11,
-          [
-            "match",
-            [
-              "get",
-              "lifecycle_type"
-            ],
-            [
-              "intact",
-              "construction"
-            ],
-            "rgba(135,99,108,1)",
-            "rgba(255,221,22,1)"
-          ]
-        ],
+        "line-color": "rgba(135,99,108,1)",
         "line-width": [
           "interpolate",
           [
@@ -14002,86 +14913,6 @@
           3,
           18,
           20
-        ]
-      }
-    },
-    {
-      "id": "bridge--divided--notIntact--line3",
-      "type": "line",
-      "metadata": {
-        "feature:info": {
-          "feature:name": "Bridge",
-          "feature:code": "AQ040"
-        }
-      },
-      "source": "RBT",
-      "source-layer": "road_line",
-      "minzoom": 11,
-      "filter": [
-        "all",
-        [
-          "match",
-          [
-            "get",
-            "subclass"
-          ],
-          [
-            "motorway",
-            "trunk"
-          ],
-          true,
-          false
-        ],
-        [
-          "match",
-          [
-            "get",
-            "brunnel"
-          ],
-          "bridge",
-          true,
-          false
-        ],
-        [
-          "match",
-          [
-            "get",
-            "lifecycle_type"
-          ],
-          [
-            "demolished",
-            "destroyed",
-            "razed",
-            "removed"
-          ],
-          true,
-          false
-        ]
-      ],
-      "layout": {
-        "line-cap": "butt",
-        "line-join": "round",
-        "visibility": "visible"
-      },
-      "paint": {
-        "line-color": "rgba(153,153,153,1)",
-        "line-dasharray": [
-          10,
-          2
-        ],
-        "line-width": [
-          "interpolate",
-          [
-            "exponential",
-            1.3
-          ],
-          [
-            "zoom"
-          ],
-          11,
-          0.5,
-          18,
-          3
         ]
       }
     },
@@ -14123,17 +14954,12 @@
           false
         ],
         [
-          "match",
+          "==",
           [
             "get",
             "lifecycle_type"
           ],
-          [
-            "intact",
-            "construction"
-          ],
-          true,
-          false
+          "intact"
         ]
       ],
       "layout": {
@@ -14218,17 +15044,8 @@
             "get",
             "lifecycle_type"
           ],
-          [
-            "intact",
-            "construction"
-          ],
+          "intact",
           true,
-          [
-            "demolished",
-            "destroyed",
-            "razed",
-            "removed"
-          ],
           [
             "step",
             [
@@ -14237,8 +15054,7 @@
             true,
             11,
             false
-          ],
-          false
+          ]
         ]
       ],
       "layout": {
@@ -16131,7 +16947,7 @@
         "feature:info": {
           "feature:name": [
             "Bog",
-            "Farmland",
+            "Crop Land",
             "Forest",
             "Grassland",
             "Marsh",
@@ -16140,8 +16956,11 @@
             "Sand Dunes",
             "Swamp",
             "Brush",
-            "Tidal Water",
-            "Vineyard"
+            "Foreshore",
+            "Vineyard",
+            "Soil Surface Region",
+            "Rock Formation",
+            "Thicket"
           ],
           "feature:code": [
             "BH015",
@@ -16154,8 +16973,11 @@
             "DB170",
             "ED020",
             "EB070",
-            "BA040",
-            "EA050"
+            "BA023",
+            "EA050",
+            "DA010",
+            "DB160",
+            "EB020"
           ]
         }
       },
@@ -16862,7 +17684,7 @@
       "metadata": {
         "feature:info": {
           "feature:name": [
-            "Track",
+            "Cart Track",
             "Trail"
           ],
           "feature:code": [
@@ -16905,17 +17727,12 @@
           false
         ],
         [
-          "match",
+          "==",
           [
             "get",
             "lifecycle_type"
           ],
-          [
-            "intact",
-            "construction"
-          ],
-          true,
-          false
+          "intact"
         ]
       ],
       "layout": {
@@ -16964,7 +17781,7 @@
       "metadata": {
         "feature:info": {
           "feature:name": [
-            "Track",
+            "Cart Track",
             "Trail"
           ],
           "feature:code": [
@@ -17007,19 +17824,12 @@
           false
         ],
         [
-          "match",
+          "!=",
           [
             "get",
             "lifecycle_type"
           ],
-          [
-            "demolished",
-            "destroyed",
-            "razed",
-            "removed"
-          ],
-          true,
-          false
+          "intact"
         ]
       ],
       "layout": {
@@ -17225,8 +18035,14 @@
       "type": "symbol",
       "metadata": {
         "feature:info": {
-          "feature:name": "Inland Waterbody",
-          "feature:code": "BH082"
+          "feature:name": [
+            "Inland Waterbody",
+            "Tidal Water"
+          ],
+          "feature:code": [
+            "BH082",
+            "BA040"
+          ]
         }
       },
       "source": "RBT",
@@ -17356,8 +18172,18 @@
       "type": "symbol",
       "metadata": {
         "feature:info": {
-          "feature:name": "Inland Waterbody",
-          "feature:code": "BH082"
+          "feature:name": [
+            "Inland Waterbody",
+            "Tidal Water",
+            "Navigable Canal",
+            "River"
+          ],
+          "feature:code": [
+            "BH082",
+            "BA040",
+            "BH020",
+            "BH140"
+          ]
         }
       },
       "source": "RBT",
@@ -17755,55 +18581,114 @@
             "zoom"
           ],
           [
-            "any",
+            "all",
             [
-              "<",
+              "any",
               [
-                "to-number",
+                "<",
+                [
+                  "to-number",
+                  [
+                    "get",
+                    "runway_length_ft"
+                  ]
+                ],
+                3000
+              ],
+              [
+                "match",
                 [
                   "get",
-                  "runway_length_ft"
-                ]
-              ],
-              3000
+                  "runway_surface"
+                ],
+                [
+                  "ASP",
+                  "BRI",
+                  "COM",
+                  "CON",
+                  "PEM",
+                  "PER",
+                  "ASHP",
+                  "ASP-G",
+                  "ASPH/TURF",
+                  "Ashphalt",
+                  "Asphault",
+                  "CEM",
+                  "CONC-ASPH",
+                  "Composite",
+                  "HARD",
+                  "Hard coating",
+                  "PAD/CON",
+                  "asfalt;beton",
+                  "cobblestone",
+                  "paving_stones"
+                ],
+                false,
+                true
+              ]
             ],
             [
-              "match",
+              "all",
               [
-                "get",
-                "runway_surface"
+                "!=",
+                [
+                  "get",
+                  "type"
+                ],
+                "closed"
               ],
               [
-                "ASP",
-                "ASP/CON",
-                "ASP/CONC",
-                "ASPH",
-                "ASPH/CONC",
-                "ASPHALT",
-                "Asfalt",
-                "Asfalto",
-                "Asph",
-                "Asph/Conc",
-                "Asphalt",
-                "asphalt",
-                "Asphalt/Concrete",
-                "BRI",
-                "BRICK",
-                "Brick",
-                "COP",
-                "Composite",
-                "CON",
-                "CON/ASP",
-                "CONC",
-                "CONC-G",
-                "Concrete",
-                "CONC-GRVD",
-                "PEM",
-                "PER",
-                "Permanent"
-              ],
-              false,
-              true
+                "any",
+                [
+                  "all",
+                  [
+                    "has",
+                    "icao"
+                  ],
+                  [
+                    "!=",
+                    [
+                      "get",
+                      "icao"
+                    ],
+                    ""
+                  ]
+                ],
+                [
+                  "all",
+                  [
+                    "has",
+                    "iata"
+                  ],
+                  [
+                    "!=",
+                    [
+                      "get",
+                      "iata"
+                    ],
+                    ""
+                  ]
+                ],
+                [
+                  "all",
+                  [
+                    "has",
+                    "local_code"
+                  ],
+                  [
+                    "!=",
+                    [
+                      "get",
+                      "local_code"
+                    ],
+                    ""
+                  ]
+                ],
+                [
+                  "has",
+                  "runway_length_ft"
+                ]
+              ]
             ]
           ],
           11,
@@ -17823,8 +18708,23 @@
         "circle-sort-key": [
           "-",
           [
-            "get",
-            "rank"
+            "to-number",
+            [
+              "get",
+              "runway_length_ft"
+            ],
+            0
+          ],
+          [
+            "*",
+            [
+              "to-number",
+              [
+                "get",
+                "rank"
+              ]
+            ],
+            100000
           ]
         ],
         "visibility": "visible"
@@ -17887,7 +18787,7 @@
       },
       "source": "RBT",
       "source-layer": "airport_label",
-      "minzoom": 8,
+      "minzoom": 7,
       "maxzoom": 12,
       "filter": [
         "all",
@@ -17927,6 +18827,8 @@
                   [
                     "zoom"
                   ],
+                  6000,
+                  8,
                   4000,
                   9,
                   3000
@@ -17943,32 +18845,25 @@
               ],
               [
                 "ASP",
-                "ASP/CON",
-                "ASP/CONC",
-                "ASPH",
-                "ASPH/CONC",
-                "ASPHALT",
-                "Asfalt",
-                "Asfalto",
-                "Asph",
-                "Asph/Conc",
-                "Asphalt",
-                "asphalt",
-                "Asphalt/Concrete",
                 "BRI",
-                "BRICK",
-                "Brick",
-                "COP",
-                "Composite",
+                "COM",
                 "CON",
-                "CON/ASP",
-                "CONC",
-                "CONC-G",
-                "Concrete",
-                "CONC-GRVD",
                 "PEM",
                 "PER",
-                "Permanent"
+                "ASHP",
+                "ASP-G",
+                "ASPH/TURF",
+                "Ashphalt",
+                "Asphault",
+                "CEM",
+                "CONC-ASPH",
+                "Composite",
+                "HARD",
+                "Hard coating",
+                "PAD/CON",
+                "asfalt;beton",
+                "cobblestone",
+                "paving_stones"
               ],
               true,
               false
@@ -17997,8 +18892,23 @@
         "circle-sort-key": [
           "-",
           [
-            "get",
-            "rank"
+            "to-number",
+            [
+              "get",
+              "runway_length_ft"
+            ],
+            0
+          ],
+          [
+            "*",
+            [
+              "to-number",
+              [
+                "get",
+                "rank"
+              ]
+            ],
+            100000
           ]
         ],
         "visibility": "visible"
@@ -18031,6 +18941,8 @@
           [
             "zoom"
           ],
+          7,
+          5,
           8,
           6.1,
           12,
@@ -19444,19 +20356,12 @@
       "filter": [
         "all",
         [
-          "match",
+          "!=",
           [
             "get",
             "lifecycle_type"
           ],
-          [
-            "demolished",
-            "destroyed",
-            "razed",
-            "removed"
-          ],
-          true,
-          false
+          "intact"
         ],
         [
           "match",
@@ -19587,17 +20492,12 @@
       "filter": [
         "all",
         [
-          "match",
+          "==",
           [
             "get",
             "lifecycle_type"
           ],
-          [
-            "intact",
-            "construction"
-          ],
-          true,
-          false
+          "intact"
         ],
         [
           "match",
@@ -19700,17 +20600,12 @@
       "filter": [
         "all",
         [
-          "match",
+          "==",
           [
             "get",
             "lifecycle_type"
           ],
-          [
-            "intact",
-            "construction"
-          ],
-          true,
-          false
+          "intact"
         ],
         [
           "match",
@@ -20764,19 +21659,6 @@
           "match",
           [
             "get",
-            "lifecycle_type"
-          ],
-          [
-            "intact",
-            "construction"
-          ],
-          true,
-          false
-        ],
-        [
-          "match",
-          [
-            "get",
             "subclass"
           ],
           "tertiary",
@@ -20854,7 +21736,8 @@
           18,
           1
         ],
-        "visibility": "visible"
+        "visibility": "visible",
+        "icon-ignore-placement": true
       }
     },
     {
@@ -27523,17 +28406,12 @@
           ]
         ],
         [
-          "match",
+          "==",
           [
             "get",
             "lifecycle_type"
           ],
-          [
-            "intact",
-            "construction"
-          ],
-          true,
-          false
+          "intact"
         ],
         [
           "match",
@@ -27686,17 +28564,12 @@
           false
         ],
         [
-          "match",
+          "==",
           [
             "get",
             "lifecycle_type"
           ],
-          [
-            "intact",
-            "construction"
-          ],
-          true,
-          false
+          "intact"
         ],
         [
           "!",
@@ -27833,17 +28706,12 @@
           false
         ],
         [
-          "match",
+          "==",
           [
             "get",
             "lifecycle_type"
           ],
-          [
-            "intact",
-            "construction"
-          ],
-          true,
-          false
+          "intact"
         ],
         [
           "!",
@@ -27980,17 +28848,12 @@
           false
         ],
         [
-          "match",
+          "==",
           [
             "get",
             "lifecycle_type"
           ],
-          [
-            "intact",
-            "construction"
-          ],
-          true,
-          false
+          "intact"
         ],
         [
           "match",
@@ -28145,17 +29008,12 @@
           false
         ],
         [
-          "match",
+          "==",
           [
             "get",
             "lifecycle_type"
           ],
-          [
-            "intact",
-            "construction"
-          ],
-          true,
-          false
+          "intact"
         ],
         [
           "match",
@@ -28309,17 +29167,12 @@
           false
         ],
         [
-          "match",
+          "==",
           [
             "get",
             "lifecycle_type"
           ],
-          [
-            "intact",
-            "construction"
-          ],
-          true,
-          false
+          "intact"
         ],
         [
           "match",
@@ -28638,8 +29491,11 @@
           0.6
         ],
         "symbol-sort-key": [
-          "get",
-          "rank"
+          "to-number",
+          [
+            "get",
+            "rank"
+          ]
         ],
         "text-field": [
           "step",
@@ -28667,21 +29523,78 @@
               "get",
               "name"
             ],
-            " ",
             [
-              "coalesce",
+              "case",
               [
-                "get",
-                "icao"
+                "all",
+                [
+                  "has",
+                  "icao"
+                ],
+                [
+                  "!=",
+                  [
+                    "get",
+                    "icao"
+                  ],
+                  ""
+                ]
               ],
               [
-                "get",
-                "iata"
+                "concat",
+                " ",
+                [
+                  "get",
+                  "icao"
+                ]
               ],
               [
-                "get",
-                "local_code"
-              ]
+                "all",
+                [
+                  "has",
+                  "iata"
+                ],
+                [
+                  "!=",
+                  [
+                    "get",
+                    "iata"
+                  ],
+                  ""
+                ]
+              ],
+              [
+                "concat",
+                " ",
+                [
+                  "get",
+                  "iata"
+                ]
+              ],
+              [
+                "all",
+                [
+                  "has",
+                  "local_code"
+                ],
+                [
+                  "!=",
+                  [
+                    "get",
+                    "local_code"
+                  ],
+                  ""
+                ]
+              ],
+              [
+                "concat",
+                " ",
+                [
+                  "get",
+                  "local_code"
+                ]
+              ],
+              ""
             ],
             "\n",
             [
@@ -28705,21 +29618,78 @@
               "get",
               "name"
             ],
-            " ",
             [
-              "coalesce",
+              "case",
               [
-                "get",
-                "icao"
+                "all",
+                [
+                  "has",
+                  "icao"
+                ],
+                [
+                  "!=",
+                  [
+                    "get",
+                    "icao"
+                  ],
+                  ""
+                ]
               ],
               [
-                "get",
-                "iata"
+                "concat",
+                " ",
+                [
+                  "get",
+                  "icao"
+                ]
               ],
               [
-                "get",
-                "local_code"
-              ]
+                "all",
+                [
+                  "has",
+                  "iata"
+                ],
+                [
+                  "!=",
+                  [
+                    "get",
+                    "iata"
+                  ],
+                  ""
+                ]
+              ],
+              [
+                "concat",
+                " ",
+                [
+                  "get",
+                  "iata"
+                ]
+              ],
+              [
+                "all",
+                [
+                  "has",
+                  "local_code"
+                ],
+                [
+                  "!=",
+                  [
+                    "get",
+                    "local_code"
+                  ],
+                  ""
+                ]
+              ],
+              [
+                "concat",
+                " ",
+                [
+                  "get",
+                  "local_code"
+                ]
+              ],
+              ""
             ],
             "\n",
             [
@@ -28945,21 +29915,78 @@
               "get",
               "name"
             ],
-            " ",
             [
-              "coalesce",
+              "case",
               [
-                "get",
-                "icao"
+                "all",
+                [
+                  "has",
+                  "icao"
+                ],
+                [
+                  "!=",
+                  [
+                    "get",
+                    "icao"
+                  ],
+                  ""
+                ]
               ],
               [
-                "get",
-                "iata"
+                "concat",
+                " ",
+                [
+                  "get",
+                  "icao"
+                ]
               ],
               [
-                "get",
-                "local_code"
-              ]
+                "all",
+                [
+                  "has",
+                  "iata"
+                ],
+                [
+                  "!=",
+                  [
+                    "get",
+                    "iata"
+                  ],
+                  ""
+                ]
+              ],
+              [
+                "concat",
+                " ",
+                [
+                  "get",
+                  "iata"
+                ]
+              ],
+              [
+                "all",
+                [
+                  "has",
+                  "local_code"
+                ],
+                [
+                  "!=",
+                  [
+                    "get",
+                    "local_code"
+                  ],
+                  ""
+                ]
+              ],
+              [
+                "concat",
+                " ",
+                [
+                  "get",
+                  "local_code"
+                ]
+              ],
+              ""
             ],
             "\n",
             [
@@ -29529,55 +30556,114 @@
             "zoom"
           ],
           [
-            "any",
+            "all",
             [
-              "<",
+              "any",
               [
-                "to-number",
+                "<",
+                [
+                  "to-number",
+                  [
+                    "get",
+                    "runway_length_ft"
+                  ]
+                ],
+                3000
+              ],
+              [
+                "match",
                 [
                   "get",
-                  "runway_length_ft"
-                ]
-              ],
-              3000
+                  "runway_surface"
+                ],
+                [
+                  "ASP",
+                  "BRI",
+                  "COM",
+                  "CON",
+                  "PEM",
+                  "PER",
+                  "ASHP",
+                  "ASP-G",
+                  "ASPH/TURF",
+                  "Ashphalt",
+                  "Asphault",
+                  "CEM",
+                  "CONC-ASPH",
+                  "Composite",
+                  "HARD",
+                  "Hard coating",
+                  "PAD/CON",
+                  "asfalt;beton",
+                  "cobblestone",
+                  "paving_stones"
+                ],
+                false,
+                true
+              ]
             ],
             [
-              "match",
+              "all",
               [
-                "get",
-                "runway_surface"
+                "!=",
+                [
+                  "get",
+                  "type"
+                ],
+                "closed"
               ],
               [
-                "ASP",
-                "ASP/CON",
-                "ASP/CONC",
-                "ASPH",
-                "ASPH/CONC",
-                "ASPHALT",
-                "Asfalt",
-                "Asfalto",
-                "Asph",
-                "Asph/Conc",
-                "Asphalt",
-                "asphalt",
-                "Asphalt/Concrete",
-                "BRI",
-                "BRICK",
-                "Brick",
-                "COP",
-                "Composite",
-                "CON",
-                "CON/ASP",
-                "CONC",
-                "CONC-G",
-                "Concrete",
-                "CONC-GRVD",
-                "PEM",
-                "PER",
-                "Permanent"
-              ],
-              false,
-              true
+                "any",
+                [
+                  "all",
+                  [
+                    "has",
+                    "icao"
+                  ],
+                  [
+                    "!=",
+                    [
+                      "get",
+                      "icao"
+                    ],
+                    ""
+                  ]
+                ],
+                [
+                  "all",
+                  [
+                    "has",
+                    "iata"
+                  ],
+                  [
+                    "!=",
+                    [
+                      "get",
+                      "iata"
+                    ],
+                    ""
+                  ]
+                ],
+                [
+                  "all",
+                  [
+                    "has",
+                    "local_code"
+                  ],
+                  [
+                    "!=",
+                    [
+                      "get",
+                      "local_code"
+                    ],
+                    ""
+                  ]
+                ],
+                [
+                  "has",
+                  "runway_length_ft"
+                ]
+              ]
             ]
           ],
           11,
@@ -29595,8 +30681,26 @@
       ],
       "layout": {
         "symbol-sort-key": [
-          "get",
-          "rank"
+          "-",
+          [
+            "*",
+            [
+              "to-number",
+              [
+                "get",
+                "rank"
+              ]
+            ],
+            100000
+          ],
+          [
+            "to-number",
+            [
+              "get",
+              "runway_length_ft"
+            ],
+            0
+          ]
         ],
         "text-field": [
           "step",
@@ -29615,27 +30719,67 @@
                 ],
                 "closed"
               ],
-              "closed\n",
-              ""
-            ],
-            [
-              "get",
-              "name"
-            ],
-            " ",
-            [
-              "coalesce",
+              "CLSD",
               [
-                "get",
-                "icao"
-              ],
-              [
-                "get",
-                "iata"
-              ],
-              [
-                "get",
-                "local_code"
+                "case",
+                [
+                  "all",
+                  [
+                    "has",
+                    "icao"
+                  ],
+                  [
+                    "!=",
+                    [
+                      "get",
+                      "icao"
+                    ],
+                    ""
+                  ]
+                ],
+                [
+                  "get",
+                  "icao"
+                ],
+                [
+                  "all",
+                  [
+                    "has",
+                    "iata"
+                  ],
+                  [
+                    "!=",
+                    [
+                      "get",
+                      "iata"
+                    ],
+                    ""
+                  ]
+                ],
+                [
+                  "get",
+                  "iata"
+                ],
+                [
+                  "all",
+                  [
+                    "has",
+                    "local_code"
+                  ],
+                  [
+                    "!=",
+                    [
+                      "get",
+                      "local_code"
+                    ],
+                    ""
+                  ]
+                ],
+                [
+                  "get",
+                  "local_code"
+                ],
+                ""
               ]
             ],
             [
@@ -29699,21 +30843,104 @@
               "get",
               "name"
             ],
-            " ",
             [
-              "coalesce",
+              "case",
               [
-                "get",
-                "icao"
+                "all",
+                [
+                  "has",
+                  "icao"
+                ],
+                [
+                  "!=",
+                  [
+                    "get",
+                    "icao"
+                  ],
+                  ""
+                ]
               ],
               [
-                "get",
-                "iata"
+                "concat",
+                " ",
+                [
+                  "get",
+                  "icao"
+                ]
               ],
               [
-                "get",
-                "local_code"
-              ]
+                "all",
+                [
+                  "has",
+                  "iata"
+                ],
+                [
+                  "!=",
+                  [
+                    "get",
+                    "iata"
+                  ],
+                  ""
+                ]
+              ],
+              [
+                "concat",
+                " ",
+                [
+                  "get",
+                  "iata"
+                ]
+              ],
+              [
+                "all",
+                [
+                  "has",
+                  "local_code"
+                ],
+                [
+                  "!=",
+                  [
+                    "get",
+                    "local_code"
+                  ],
+                  ""
+                ]
+              ],
+              [
+                "concat",
+                " ",
+                [
+                  "get",
+                  "local_code"
+                ]
+              ],
+              ""
+            ],
+            [
+              "case",
+              [
+                "has",
+                "runway_length_ft"
+              ],
+              [
+                "concat",
+                "/",
+                [
+                  "round",
+                  [
+                    "/",
+                    [
+                      "to-number",
+                      [
+                        "get",
+                        "runway_length_ft"
+                      ]
+                    ],
+                    100
+                  ]
+                ]
+              ],
+              ""
             ],
             "\n",
             [
@@ -29737,21 +30964,78 @@
               "get",
               "name"
             ],
-            " ",
             [
-              "coalesce",
+              "case",
               [
-                "get",
-                "icao"
+                "all",
+                [
+                  "has",
+                  "icao"
+                ],
+                [
+                  "!=",
+                  [
+                    "get",
+                    "icao"
+                  ],
+                  ""
+                ]
               ],
               [
-                "get",
-                "iata"
+                "concat",
+                " ",
+                [
+                  "get",
+                  "icao"
+                ]
               ],
               [
-                "get",
-                "local_code"
-              ]
+                "all",
+                [
+                  "has",
+                  "iata"
+                ],
+                [
+                  "!=",
+                  [
+                    "get",
+                    "iata"
+                  ],
+                  ""
+                ]
+              ],
+              [
+                "concat",
+                " ",
+                [
+                  "get",
+                  "iata"
+                ]
+              ],
+              [
+                "all",
+                [
+                  "has",
+                  "local_code"
+                ],
+                [
+                  "!=",
+                  [
+                    "get",
+                    "local_code"
+                  ],
+                  ""
+                ]
+              ],
+              [
+                "concat",
+                " ",
+                [
+                  "get",
+                  "local_code"
+                ]
+              ],
+              ""
             ],
             [
               "case",
@@ -29765,32 +31049,25 @@
                   "literal",
                   [
                     "ASP",
-                    "ASP/CON",
-                    "ASP/CONC",
-                    "ASPH",
-                    "ASPH/CONC",
-                    "ASPHALT",
-                    "Asfalt",
-                    "Asfalto",
-                    "Asph",
-                    "Asph/Conc",
-                    "Asphalt",
-                    "asphalt",
-                    "Asphalt/Concrete",
                     "BRI",
-                    "BRICK",
-                    "Brick",
-                    "COP",
-                    "Composite",
+                    "COM",
                     "CON",
-                    "CON/ASP",
-                    "CONC",
-                    "CONC-G",
-                    "Concrete",
-                    "CONC-GRVD",
                     "PEM",
                     "PER",
-                    "Permanent"
+                    "ASHP",
+                    "ASP-G",
+                    "ASPH/TURF",
+                    "Ashphalt",
+                    "Asphault",
+                    "CEM",
+                    "CONC-ASPH",
+                    "Composite",
+                    "HARD",
+                    "Hard coating",
+                    "PAD/CON",
+                    "asfalt;beton",
+                    "cobblestone",
+                    "paving_stones"
                   ]
                 ]
               ],
@@ -29804,43 +31081,78 @@
                 [
                   "literal",
                   [
-                    "TURF",
-                    "Turf",
-                    "GRS",
-                    "Grass",
-                    "Earthen",
-                    "GRE",
-                    "GVL",
-                    "Gravel",
                     "BIT",
-                    "Bituminous",
-                    "Bituminous Mix",
                     "CLA",
-                    "Clay",
-                    "COM",
                     "COR",
-                    "Coral",
-                    "DIRT",
-                    "Dirt",
+                    "GRE",
+                    "GRS",
+                    "GVL",
                     "ICE",
-                    "Ice",
                     "LAT",
-                    "Laterite",
-                    "Landing Mat",
                     "MAC",
-                    "Macadam",
-                    "MEM",
-                    "Membrane",
-                    "MIX",
-                    "Non-bituminous Mix",
                     "PSP",
-                    "Pierced Steel Planking",
                     "SAN",
-                    "Sand",
                     "SNO",
-                    "Snow",
-                    "Stone",
-                    "Wood"
+                    "TURF",
+                    "UNPAVED",
+                    "?steel?",
+                    "Blue Ice",
+                    "Clay / Grass",
+                    "Cmpctd Maicillo",
+                    "Compacted Gravel",
+                    "Coral/Soil",
+                    "Dirt-Gravel",
+                    "Dirt/Turf",
+                    "Dry Lake",
+                    "Eartth",
+                    "Eerth",
+                    "GRAS",
+                    "GRAS TURF",
+                    "GRAS reinforced",
+                    "Graded",
+                    "Grass turf",
+                    "Gravel / Grass",
+                    "Hard Gravel",
+                    "Loam",
+                    "Marston Mat",
+                    "Murram",
+                    "Natural terrain",
+                    "PAD/GRASS",
+                    "Piçaara",
+                    "Saibro",
+                    "Salt",
+                    "Shale",
+                    "Sod",
+                    "Stone Dust",
+                    "TAR",
+                    "TURF-GRVL - F",
+                    "TURF-GRVL - G",
+                    "Treated Dirt",
+                    "Turf-Dirt",
+                    "Turf.",
+                    "Turf/Aggregate",
+                    "Turf/Sand",
+                    "chipseal",
+                    "clay",
+                    "clay;sand",
+                    "compacted",
+                    "compacted soil",
+                    "dirt/grass",
+                    "dirt/sand",
+                    "fine_gravel",
+                    "grass clay",
+                    "grass-sand",
+                    "grass_paver",
+                    "grs",
+                    "metal",
+                    "mud",
+                    "murram",
+                    "pebblestone",
+                    "sand/gravel/stones",
+                    "snow",
+                    "soil-grass",
+                    "steel mats",
+                    "unpaved"
                   ]
                 ]
               ],
@@ -29980,7 +31292,7 @@
       },
       "source": "RBT",
       "source-layer": "airport_label",
-      "minzoom": 8,
+      "minzoom": 7,
       "filter": [
         "all",
         [
@@ -30019,6 +31331,8 @@
                   [
                     "zoom"
                   ],
+                  6000,
+                  8,
                   4000,
                   9,
                   3000
@@ -30035,32 +31349,25 @@
               ],
               [
                 "ASP",
-                "ASP/CON",
-                "ASP/CONC",
-                "ASPH",
-                "ASPH/CONC",
-                "ASPHALT",
-                "Asfalt",
-                "Asfalto",
-                "Asph",
-                "Asph/Conc",
-                "Asphalt",
-                "asphalt",
-                "Asphalt/Concrete",
                 "BRI",
-                "BRICK",
-                "Brick",
-                "COP",
-                "Composite",
+                "COM",
                 "CON",
-                "CON/ASP",
-                "CONC",
-                "CONC-G",
-                "Concrete",
-                "CONC-GRVD",
                 "PEM",
                 "PER",
-                "Permanent"
+                "ASHP",
+                "ASP-G",
+                "ASPH/TURF",
+                "Ashphalt",
+                "Asphault",
+                "CEM",
+                "CONC-ASPH",
+                "Composite",
+                "HARD",
+                "Hard coating",
+                "PAD/CON",
+                "asfalt;beton",
+                "cobblestone",
+                "paving_stones"
               ],
               true,
               false
@@ -30085,14 +31392,149 @@
       ],
       "layout": {
         "symbol-sort-key": [
-          "get",
-          "rank"
+          "-",
+          [
+            "*",
+            [
+              "to-number",
+              [
+                "get",
+                "rank"
+              ]
+            ],
+            100000
+          ],
+          [
+            "to-number",
+            [
+              "get",
+              "runway_length_ft"
+            ],
+            0
+          ]
         ],
         "text-field": [
           "step",
           [
             "zoom"
           ],
+          [
+            "format",
+            [
+              "case",
+              [
+                "==",
+                [
+                  "get",
+                  "type"
+                ],
+                "closed"
+              ],
+              "CLSD",
+              [
+                "case",
+                [
+                  "all",
+                  [
+                    "has",
+                    "icao"
+                  ],
+                  [
+                    "!=",
+                    [
+                      "get",
+                      "icao"
+                    ],
+                    ""
+                  ]
+                ],
+                [
+                  "get",
+                  "icao"
+                ],
+                [
+                  "all",
+                  [
+                    "has",
+                    "iata"
+                  ],
+                  [
+                    "!=",
+                    [
+                      "get",
+                      "iata"
+                    ],
+                    ""
+                  ]
+                ],
+                [
+                  "get",
+                  "iata"
+                ],
+                [
+                  "all",
+                  [
+                    "has",
+                    "local_code"
+                  ],
+                  [
+                    "!=",
+                    [
+                      "get",
+                      "local_code"
+                    ],
+                    ""
+                  ]
+                ],
+                [
+                  "get",
+                  "local_code"
+                ],
+                ""
+              ]
+            ],
+            [
+              "case",
+              [
+                "has",
+                "runway_length_ft"
+              ],
+              [
+                "concat",
+                "/",
+                [
+                  "round",
+                  [
+                    "/",
+                    [
+                      "to-number",
+                      [
+                        "get",
+                        "runway_length_ft"
+                      ]
+                    ],
+                    100
+                  ]
+                ]
+              ],
+              ""
+            ],
+            "\n",
+            [
+              "get",
+              "elevation_ft"
+            ],
+            {
+              "text-font": [
+                "literal",
+                [
+                  "NGATopo_Cn_bld",
+                  "NotoSansBold"
+                ]
+              ]
+            }
+          ],
+          9,
           [
             "format",
             [
@@ -30112,21 +31554,78 @@
               "get",
               "name"
             ],
-            " ",
             [
-              "coalesce",
+              "case",
               [
-                "get",
-                "icao"
+                "all",
+                [
+                  "has",
+                  "icao"
+                ],
+                [
+                  "!=",
+                  [
+                    "get",
+                    "icao"
+                  ],
+                  ""
+                ]
               ],
               [
-                "get",
-                "iata"
+                "concat",
+                " ",
+                [
+                  "get",
+                  "icao"
+                ]
               ],
               [
-                "get",
-                "local_code"
-              ]
+                "all",
+                [
+                  "has",
+                  "iata"
+                ],
+                [
+                  "!=",
+                  [
+                    "get",
+                    "iata"
+                  ],
+                  ""
+                ]
+              ],
+              [
+                "concat",
+                " ",
+                [
+                  "get",
+                  "iata"
+                ]
+              ],
+              [
+                "all",
+                [
+                  "has",
+                  "local_code"
+                ],
+                [
+                  "!=",
+                  [
+                    "get",
+                    "local_code"
+                  ],
+                  ""
+                ]
+              ],
+              [
+                "concat",
+                " ",
+                [
+                  "get",
+                  "local_code"
+                ]
+              ],
+              ""
             ],
             [
               "case",
@@ -30189,21 +31688,78 @@
               "get",
               "name"
             ],
-            " ",
             [
-              "coalesce",
+              "case",
               [
-                "get",
-                "icao"
+                "all",
+                [
+                  "has",
+                  "icao"
+                ],
+                [
+                  "!=",
+                  [
+                    "get",
+                    "icao"
+                  ],
+                  ""
+                ]
               ],
               [
-                "get",
-                "iata"
+                "concat",
+                " ",
+                [
+                  "get",
+                  "icao"
+                ]
               ],
               [
-                "get",
-                "local_code"
-              ]
+                "all",
+                [
+                  "has",
+                  "iata"
+                ],
+                [
+                  "!=",
+                  [
+                    "get",
+                    "iata"
+                  ],
+                  ""
+                ]
+              ],
+              [
+                "concat",
+                " ",
+                [
+                  "get",
+                  "iata"
+                ]
+              ],
+              [
+                "all",
+                [
+                  "has",
+                  "local_code"
+                ],
+                [
+                  "!=",
+                  [
+                    "get",
+                    "local_code"
+                  ],
+                  ""
+                ]
+              ],
+              [
+                "concat",
+                " ",
+                [
+                  "get",
+                  "local_code"
+                ]
+              ],
+              ""
             ],
             [
               "case",
@@ -30243,32 +31799,25 @@
                   "literal",
                   [
                     "ASP",
-                    "ASP/CON",
-                    "ASP/CONC",
-                    "ASPH",
-                    "ASPH/CONC",
-                    "ASPHALT",
-                    "Asfalt",
-                    "Asfalto",
-                    "Asph",
-                    "Asph/Conc",
-                    "Asphalt",
-                    "asphalt",
-                    "Asphalt/Concrete",
                     "BRI",
-                    "BRICK",
-                    "Brick",
-                    "COP",
-                    "Composite",
+                    "COM",
                     "CON",
-                    "CON/ASP",
-                    "CONC",
-                    "CONC-G",
-                    "Concrete",
-                    "CONC-GRVD",
                     "PEM",
                     "PER",
-                    "Permanent"
+                    "ASHP",
+                    "ASP-G",
+                    "ASPH/TURF",
+                    "Ashphalt",
+                    "Asphault",
+                    "CEM",
+                    "CONC-ASPH",
+                    "Composite",
+                    "HARD",
+                    "Hard coating",
+                    "PAD/CON",
+                    "asfalt;beton",
+                    "cobblestone",
+                    "paving_stones"
                   ]
                 ]
               ],
@@ -30282,43 +31831,78 @@
                 [
                   "literal",
                   [
-                    "TURF",
-                    "Turf",
-                    "GRS",
-                    "Grass",
-                    "Earthen",
-                    "GRE",
-                    "GVL",
-                    "Gravel",
                     "BIT",
-                    "Bituminous",
-                    "Bituminous Mix",
                     "CLA",
-                    "Clay",
-                    "COM",
                     "COR",
-                    "Coral",
-                    "DIRT",
-                    "Dirt",
+                    "GRE",
+                    "GRS",
+                    "GVL",
                     "ICE",
-                    "Ice",
                     "LAT",
-                    "Laterite",
-                    "Landing Mat",
                     "MAC",
-                    "Macadam",
-                    "MEM",
-                    "Membrane",
-                    "MIX",
-                    "Non-bituminous Mix",
                     "PSP",
-                    "Pierced Steel Planking",
                     "SAN",
-                    "Sand",
                     "SNO",
-                    "Snow",
-                    "Stone",
-                    "Wood"
+                    "TURF",
+                    "UNPAVED",
+                    "?steel?",
+                    "Blue Ice",
+                    "Clay / Grass",
+                    "Cmpctd Maicillo",
+                    "Compacted Gravel",
+                    "Coral/Soil",
+                    "Dirt-Gravel",
+                    "Dirt/Turf",
+                    "Dry Lake",
+                    "Eartth",
+                    "Eerth",
+                    "GRAS",
+                    "GRAS TURF",
+                    "GRAS reinforced",
+                    "Graded",
+                    "Grass turf",
+                    "Gravel / Grass",
+                    "Hard Gravel",
+                    "Loam",
+                    "Marston Mat",
+                    "Murram",
+                    "Natural terrain",
+                    "PAD/GRASS",
+                    "Piçaara",
+                    "Saibro",
+                    "Salt",
+                    "Shale",
+                    "Sod",
+                    "Stone Dust",
+                    "TAR",
+                    "TURF-GRVL - F",
+                    "TURF-GRVL - G",
+                    "Treated Dirt",
+                    "Turf-Dirt",
+                    "Turf.",
+                    "Turf/Aggregate",
+                    "Turf/Sand",
+                    "chipseal",
+                    "clay",
+                    "clay;sand",
+                    "compacted",
+                    "compacted soil",
+                    "dirt/grass",
+                    "dirt/sand",
+                    "fine_gravel",
+                    "grass clay",
+                    "grass-sand",
+                    "grass_paver",
+                    "grs",
+                    "metal",
+                    "mud",
+                    "murram",
+                    "pebblestone",
+                    "sand/gravel/stones",
+                    "snow",
+                    "soil-grass",
+                    "steel mats",
+                    "unpaved"
                   ]
                 ]
               ],
@@ -30347,21 +31931,78 @@
               "get",
               "name"
             ],
-            " ",
             [
-              "coalesce",
+              "case",
               [
-                "get",
-                "icao"
+                "all",
+                [
+                  "has",
+                  "icao"
+                ],
+                [
+                  "!=",
+                  [
+                    "get",
+                    "icao"
+                  ],
+                  ""
+                ]
               ],
               [
-                "get",
-                "iata"
+                "concat",
+                " ",
+                [
+                  "get",
+                  "icao"
+                ]
               ],
               [
-                "get",
-                "local_code"
-              ]
+                "all",
+                [
+                  "has",
+                  "iata"
+                ],
+                [
+                  "!=",
+                  [
+                    "get",
+                    "iata"
+                  ],
+                  ""
+                ]
+              ],
+              [
+                "concat",
+                " ",
+                [
+                  "get",
+                  "iata"
+                ]
+              ],
+              [
+                "all",
+                [
+                  "has",
+                  "local_code"
+                ],
+                [
+                  "!=",
+                  [
+                    "get",
+                    "local_code"
+                  ],
+                  ""
+                ]
+              ],
+              [
+                "concat",
+                " ",
+                [
+                  "get",
+                  "local_code"
+                ]
+              ],
+              ""
             ],
             [
               "case",
@@ -30375,32 +32016,25 @@
                   "literal",
                   [
                     "ASP",
-                    "ASP/CON",
-                    "ASP/CONC",
-                    "ASPH",
-                    "ASPH/CONC",
-                    "ASPHALT",
-                    "Asfalt",
-                    "Asfalto",
-                    "Asph",
-                    "Asph/Conc",
-                    "Asphalt",
-                    "asphalt",
-                    "Asphalt/Concrete",
                     "BRI",
-                    "BRICK",
-                    "Brick",
-                    "COP",
-                    "Composite",
+                    "COM",
                     "CON",
-                    "CON/ASP",
-                    "CONC",
-                    "CONC-G",
-                    "Concrete",
-                    "CONC-GRVD",
                     "PEM",
                     "PER",
-                    "Permanent"
+                    "ASHP",
+                    "ASP-G",
+                    "ASPH/TURF",
+                    "Ashphalt",
+                    "Asphault",
+                    "CEM",
+                    "CONC-ASPH",
+                    "Composite",
+                    "HARD",
+                    "Hard coating",
+                    "PAD/CON",
+                    "asfalt;beton",
+                    "cobblestone",
+                    "paving_stones"
                   ]
                 ]
               ],
@@ -30414,43 +32048,78 @@
                 [
                   "literal",
                   [
-                    "TURF",
-                    "Turf",
-                    "GRS",
-                    "Grass",
-                    "Earthen",
-                    "GRE",
-                    "GVL",
-                    "Gravel",
                     "BIT",
-                    "Bituminous",
-                    "Bituminous Mix",
                     "CLA",
-                    "Clay",
-                    "COM",
                     "COR",
-                    "Coral",
-                    "DIRT",
-                    "Dirt",
+                    "GRE",
+                    "GRS",
+                    "GVL",
                     "ICE",
-                    "Ice",
                     "LAT",
-                    "Laterite",
-                    "Landing Mat",
                     "MAC",
-                    "Macadam",
-                    "MEM",
-                    "Membrane",
-                    "MIX",
-                    "Non-bituminous Mix",
                     "PSP",
-                    "Pierced Steel Planking",
                     "SAN",
-                    "Sand",
                     "SNO",
-                    "Snow",
-                    "Stone",
-                    "Wood"
+                    "TURF",
+                    "UNPAVED",
+                    "?steel?",
+                    "Blue Ice",
+                    "Clay / Grass",
+                    "Cmpctd Maicillo",
+                    "Compacted Gravel",
+                    "Coral/Soil",
+                    "Dirt-Gravel",
+                    "Dirt/Turf",
+                    "Dry Lake",
+                    "Eartth",
+                    "Eerth",
+                    "GRAS",
+                    "GRAS TURF",
+                    "GRAS reinforced",
+                    "Graded",
+                    "Grass turf",
+                    "Gravel / Grass",
+                    "Hard Gravel",
+                    "Loam",
+                    "Marston Mat",
+                    "Murram",
+                    "Natural terrain",
+                    "PAD/GRASS",
+                    "Piçaara",
+                    "Saibro",
+                    "Salt",
+                    "Shale",
+                    "Sod",
+                    "Stone Dust",
+                    "TAR",
+                    "TURF-GRVL - F",
+                    "TURF-GRVL - G",
+                    "Treated Dirt",
+                    "Turf-Dirt",
+                    "Turf.",
+                    "Turf/Aggregate",
+                    "Turf/Sand",
+                    "chipseal",
+                    "clay",
+                    "clay;sand",
+                    "compacted",
+                    "compacted soil",
+                    "dirt/grass",
+                    "dirt/sand",
+                    "fine_gravel",
+                    "grass clay",
+                    "grass-sand",
+                    "grass_paver",
+                    "grs",
+                    "metal",
+                    "mud",
+                    "murram",
+                    "pebblestone",
+                    "sand/gravel/stones",
+                    "snow",
+                    "soil-grass",
+                    "steel mats",
+                    "unpaved"
                   ]
                 ]
               ],
@@ -30550,6 +32219,8 @@
           [
             "zoom"
           ],
+          7,
+          12,
           8,
           13,
           16,
@@ -30610,7 +32281,15 @@
           "rgba(51,51,51,0.8)",
           "rgba(48,59,133,0.8)"
         ],
-        "text-halo-width": 1.5
+        "text-halo-width": [
+          "step",
+          [
+            "zoom"
+          ],
+          1.3,
+          8,
+          1.5
+        ]
       }
     },
     {
@@ -32415,8 +34094,8 @@
       "type": "symbol",
       "metadata": {
         "feature:info": {
-          "feature:name": "Hypsographic Feature",
-          "feature:code": "N/A"
+          "feature:name": "Named Location",
+          "feature:code": "ZD040"
         }
       },
       "source": "RBT",
@@ -32716,8 +34395,8 @@
       "type": "symbol",
       "metadata": {
         "feature:info": {
-          "feature:name": "Administrative Boundary",
-          "feature:code": "FA000"
+          "feature:name": "Geopolitical Entity",
+          "feature:code": "FA002"
         }
       },
       "source": "RBT",
@@ -32882,8 +34561,8 @@
       "type": "symbol",
       "metadata": {
         "feature:info": {
-          "feature:name": "Administrative Boundary",
-          "feature:code": "FA000"
+          "feature:name": "Geopolitical Entity",
+          "feature:code": "FA002"
         }
       },
       "source": "RBT",
